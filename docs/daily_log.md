@@ -270,3 +270,66 @@ uv run ingestion.py # behövs för att få in data i lancedb
 #### Todo:
 - Felhantering, timeouts och rate limiting i api.py (#23)
 - Frontend behöver requests: kör uv sync --all-packages
+
+---
+
+### 30/11 - Systemprompt hämtas från Logfire
+
+#### Medverkande: Alex
+
+#### Beskrivning:
+- Tagit bort den hårdkodade system_prompt i `rag.py`. Prompten hämtas nu från Logfire med `ManagedPrompt` (pydantic-ai-harness)
+- Prompten heter `JUAI System Prompt` i Logfire (Prompts), i koden `juai_system_prompt`
+    - v1 och v2 ligger som versioner i samma prompt
+    - labeln `production` pekar på v2
+- `DEFAULT_SYSTEM_PROMPT` finns kvar i `rag.py` som reserv om Logfire inte går att nå. Den ska vara samma som production-versionen
+- Agenten får prompten via `capabilities=[system_prompt]` i stället för `system_prompt=`
+- `PROMPT_LABEL` styr vilken label som hämtas. Om den saknas i .env används `production`
+
+#### Information:
+- backend/src/backend/rag.py, backend/pyproject.toml, uv.lock
+- Ny dependency: pydantic-ai-harness[logfire]. Kör `uv sync --all-packages` efter pull
+- Varför: förut behövde vi ändra koden för att byta prompt och kunde inte se vilken version som gav ett visst svar. Nu byter vi prompt genom att flytta labeln i Logfire (Managed Variables → prompt__juai_system_prompt → Values), utan att röra koden eller starta om
+- `LOGFIRE_TOKEN` kan bara skicka loggar. För att hämta promptar behövs en API-nyckel med scope `project:read_variables` 
+- Om API-nyckeln saknas används reservtexten utan något felmeddelande. Kolla i tracen i Logfire att spannen `Resolve variable prompt__juai_system_prompt` visar label production och version 2
+- Docs: https://pydantic.dev/docs/ai/harness/managed-prompt/
+
+#### Todo:
+    1. Kolla att prompten heter `JUAI System Prompt` i Logfire.
+    2. Spara v1 först och v2 sedan som versioner i samma prompt
+    3. Sätt labeln `production` på v2 (Managed Variables → prompt__juai_system_prompt → Values)
+    4. Skapa en API-nyckel med scope `project:read_variables` (Project → Settings → API keys) och lägg den i .env:
+    ```
+    LOGFIRE_API_KEY=
+    ```
+    5. Kör `uv sync --all-packages` och starta om backend
+    6. Ställ en fråga och kolla i tracen att `Resolve variable prompt__juai_system_prompt` visar label production och version 2
+- Lägg till `LOGFIRE_API_KEY` och `COHERE_API_KEY` i .env.example (#6)
+---
+
+### 30/11 - Prompttester v2 och v3
+
+#### Medverkande: Alex
+
+#### Beskrivning:
+- Skapat 14 testfrågor med facit: vanliga frågor, exakta belopp, vardagsspråk, specialfall (6 a § i två versioner, upphävd 23 §), frågor utanför ämnet och prompt injection
+- Testat v2: 10/14 helt rätt, 4 delvis. Rätt paragraf på alla frågor, exakta belopp, avstår på frågor utanför ämnet och klarar prompt injection
+    - Brist: nämner inte 15 000 kr-gränsen för arbetsresor (2 §) om man inte frågar om den direkt
+    - Brist: källraden visas även när boten inte kan svara, t.ex. "Källa: 12 kap. 1 §" på en fråga om bolåneränta
+- Testat v3 (v2 + två meningar om att alltid söka efter beloppsgränser och återge villkor fullständigt): 9/14 helt rätt, 4 delvis, 1 fel
+    - 15 000 kr kom med i vissa svar men inte alla
+    - "2 kr 50 öre per mil" kom tillbaka (ska vara per kilometer), och ändringen till 70 % i 6 a § från 2027 saknades
+- Beslut: v2 är kvar i production
+- - Satt `temperature=0` i ModelSettings i `rag.py` så att svaren blir mer lika mellan körningar och testerna mer jämförbara
+
+#### Information:
+- docs/prompt_tests.md (frågor, bedömning per version och varför vi valt v2)
+- Svaren för varje fråga finns som traces i Logfire
+- Varför testfrågor: förut testade vi en fråga i taget på känsla. Med samma frågor och facit kan vi jämföra versioner rättvist och se om något som fungerade går sönder
+- Regel för att byta version: en ny version får production bara om den får fler rätt på samma frågor, utan att någon fråga som var rätt blir fel
+- Testa en ny version: sätt labeln `staging` på den i Logfire, lägg `PROMPT_LABEL=staging` i .env och starta om backend. Ta bort raden när testet är klart
+- Lärdom: modellen svarar olika mellan körningar, så en del av skillnaden mellan v2 och v3 kan vara slump. Allt går inte heller att lösa i prompten. Källrad och länkar är säkrare att lösa i koden
+
+#### Todo:
+- #24: gör `paragraph_nr` och `title` valfria i `RagResponse` och visa bara källraden i `app.py` när de finns
+- #21: länk till originaltexten för rätt paragraf. Länken ska byggas i koden, inte av modellen
