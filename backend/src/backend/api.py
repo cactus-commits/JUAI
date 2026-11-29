@@ -1,11 +1,20 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 # import ragagent
 from backend.data_models import Prompt
 import logfire
 from backend.rag import rag_agent
+from pydantic_ai.exceptions import ModelAPIError
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
+
+# https://slowapi.readthedocs.io/
+limiter = Limiter(key_func=get_remote_address)
 # Setup fastapi
 app = FastAPI()
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 # Initialize Logfire (reads from .env)
@@ -20,8 +29,17 @@ logfire.instrument_fastapi(app)
 
 # Endpoint for JUAI - bot
 @app.post("/JUAI/ask")
-async def rag_documentation(query: Prompt):
+@limiter.limit("5/minute")
+async def rag_documentation(query: Prompt, request: Request):
     # The user query is the prompt that the agent runs
-    result = await rag_agent.run(query.prompt)
+    # HTTPException from FastAPI docs
+    # https://fastapi.tiangolo.com/tutorial/handling-errors/
+    # ModelAPIError: parent class of all model API errors
+    try:
+        result = await rag_agent.run(query.prompt)
+    except ModelAPIError:
+        raise HTTPException(
+            status_code=503,
+            detail="Tjänsten svarar inte, försök igen")
 
     return result.output

@@ -4,6 +4,7 @@ from pydantic_ai import Agent
 from backend.data_models import RagResponse
 from backend.constants import VECTOR_DB_PATH
 import lancedb
+from pydantic_ai.settings import ModelSettings
 
 # Connect to lancedb with VECTOR_DB_PATH
 vector_db = lancedb.connect(uri=VECTOR_DB_PATH)
@@ -13,7 +14,7 @@ model = nvidia_model()
 
 # Define system_prompt
 # Move this later on to logfire and Prompt handling / testing
-# This prompt was writtern with LLM
+# This prompt was written with LLM
 system_prompt = (
     "Du är en expert på inkomstskattelagen (1999:1229) och specialiserad på kapitel 12. "
     "Du hjälper användaren att hitta och förstå vad lagtexten säger. "
@@ -31,6 +32,7 @@ system_prompt = (
 # Setup the Rag Agent
 rag_agent = Agent(
     model=model,
+    model_settings=ModelSettings(timeout=30),
     retries=3,
     system_prompt=system_prompt,
     output_type=RagResponse  # RagResponse BaseModel is used for structured output
