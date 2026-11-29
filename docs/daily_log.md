@@ -219,3 +219,20 @@ FIRECRAWL_API_KEY=
 ```bash
 uv run ingestion.py # behövs för att få in data i lancedb 
 ```
+
+---
+
+### 29/11 - Felhantering, timeout och rate limiting
+
+#### Medverkande: Rickard
+
+#### Beskrivning:
+- Timeout på modellanropet: model_settings=ModelSettings(timeout=30) i Agent (rag.py). Samma mönster som AI_ops lektion 12.
+- try/except runt rag_agent.run i api.py. Fångar ModelAPIError, basklassen för fel från modellens API: timeout, rate limit hos NVIDIA, fel API-nyckel, server nere. Svarar med 503 och "Tjänsten svarar inte, försök igen" i stället för en krasch med 500.
+- Rate limiting med slowapi: max 5 frågor per minut per IP-adress på /JUAI/ask. Över gränsen svarar API:t med 429.
+
+#### Information:
+- api.py, rag.py, backend/pyproject.toml, uv.lock
+- Ny dependency: slowapi. Kör uv sync --all-packages efter pull.
+- Testat i Swagger: fel NVIDIA_API_KEY i .env gav 503. Med gränsen tillfälligt satt till "2/hour" gav tre frågor 200, 200, 429.
+- Källor: AI_ops 12_dockerize_rag/backend/src/backend/rag.py, FastAPI docs "Handling Errors", https://slowapi.readthedocs.io/
