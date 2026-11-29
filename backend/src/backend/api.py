@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 # import ragagent
 from backend.data_models import Prompt
 import logfire
 from backend.rag import rag_agent
+from pydantic_ai.exceptions import ModelAPIError
+
 
 # Setup fastapi
 app = FastAPI()
@@ -22,6 +24,11 @@ logfire.instrument_fastapi(app)
 @app.post("/JUAI/ask")
 async def rag_documentation(query: Prompt):
     # The user query is the prompt that the agent runs
-    result = await rag_agent.run(query.prompt)
+    try:
+        result = await rag_agent.run(query.prompt)
+    except ModelAPIError:
+        raise HTTPException(
+            status_code=503,
+            detail="Tjänsten svarar inte, försök igen")
 
     return result.output
