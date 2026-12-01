@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 from lancedb.embeddings import get_registry
 from lancedb.pydantic import LanceModel, Vector
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 load_dotenv()
 
@@ -31,17 +31,29 @@ class Prompt(BaseModel):
 # Response from RAG
 # - title is read from the first line of the retrieved content ("12 kap. <rubrik>")
 class RagResponse(BaseModel):
-    paragraph_nr: str = Field(
-        description="Number of the paragraph the answer is based on, e.g. '26' or '6 a'. Must be one of the retrieved paragraphs."
+    # paragraph_nr and title are optional so the frontend can skip the source
+    # line when the answer is not based on chapter 12
+    paragraph_nr: str | None = Field(
+        default=None,
+        description="Number of the paragraph the answer is based on, e.g. '26' or '6 a'. Must be one of the retrieved paragraphs. Leave empty (null) if the answer is not based on any retrieved paragraph, e.g. when the question is outside chapter 12."
     )
     # law_nr: str = Field(description="law number in this format 'Lag()") - only one law
-    title: str = Field(
-        description="Heading of that paragraph: the text after '12 kap.' on the first line of its retrieved content, e.g. 'Arbetsresor'."
+    title: str | None = Field(
+        default=None,
+        description="Heading of that paragraph: the text after '12 kap.' on the first line of its retrieved content, e.g. 'Arbetsresor'. Leave empty (null) if paragraph_nr is empty."
     )
                        
     answer: str = Field(
         description="Answer in Swedish, based only on the retrieved paragraphs."
     )
+
+    # The model sometimes writes "None" as text instead of null
+    @field_validator("paragraph_nr", "title", mode="before")
+    @classmethod
+    def empty_to_none(cls, value):
+        if isinstance(value, str) and value.strip().lower() in ("", "none", "null"):
+            return None
+        return value
 
 # Detta dunkar inte att ha med för modellen verkar det som - ta bort??
 #     abstained: bool = Field(

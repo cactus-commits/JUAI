@@ -330,6 +330,20 @@ uv run ingestion.py # behövs för att få in data i lancedb
 - Testa en ny version: sätt labeln `staging` på den i Logfire, lägg `PROMPT_LABEL=staging` i .env och starta om backend. Ta bort raden när testet är klart
 - Lärdom: modellen svarar olika mellan körningar, så en del av skillnaden mellan v2 och v3 kan vara slump. Allt går inte heller att lösa i prompten. Källrad och länkar är säkrare att lösa i koden
 
+
+### 1/12 - Källraden bara när svaret har en paragraf (#24)
+
+#### Medverkande: Alex
+
+#### Beskrivning:
+- `paragraph_nr` och `title` i `RagResponse` är nu valfria. Fältbeskrivningen säger åt modellen att lämna dem tomma när svaret inte bygger på någon paragraf
+- Modellen skrev ibland "None" som text i stället för null, så en validator gör om "None", "null" och tom text till None
+- `app.py` visar källraden bara när `paragraph_nr` finns
+- Testat: "Vad är räntan på bolån?" ger svar utan källa, "Får jag dra av resor till jobbet?" ger källa 26 § Arbetsresor
+
+#### Information:
+- backend/src/backend/data_models.py, frontend/src/frontend/app.py
+- Docker-containrarna `backend` och `frontend` kör gammal kod på port 8000 och 8501. Stoppa dem innan ni kör lokalt, annars pratar Streamlit med den gamla backenden
+
 #### Todo:
-- #24: gör `paragraph_nr` och `title` valfria i `RagResponse` och visa bara källraden i `app.py` när de finns
-- #21: länk till originaltexten för rätt paragraf. Länken ska byggas i koden, inte av modellen
+- #21: länk till paragrafen, byggd i koden utifrån `paragraph_nr`

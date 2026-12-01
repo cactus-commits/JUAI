@@ -32,10 +32,12 @@ def handle_user_input():
         else:
             # Answer has same fields as RagResponse in data_models.py.
             data = response.json()
-            answer = (
-                f"{data['answer']}\n\n"
-                f"**Källa:** 12 kap. {data['paragraph_nr']} § - {data['title']}"
-            )
+            answer = data["answer"]
+            # Only show a source when the answer is based on a paragraph.
+            if data.get("paragraph_nr"):
+                answer += f"\n\n**Källa:** 12 kap. {data['paragraph_nr']} §"
+                if data.get("title"):
+                    answer += f" - {data['title']}"
         # Display answer and store in history.
         with st.chat_message("assistant"):
             st.markdown(answer)
