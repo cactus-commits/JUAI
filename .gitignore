@@ -225,7 +225,11 @@ backend/src/vector_db/
 
 # MAC
 .DS_Store
+
+# Claude
 CLAUDE.md
+
+# Private
 alex_notes
-plan.md
+
 backend/src/scrape/data/lancedb/
