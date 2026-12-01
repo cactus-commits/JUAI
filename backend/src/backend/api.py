@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, HTTPException, Request
 # import ragagent
 from backend.data_models import Prompt
@@ -11,6 +12,8 @@ from slowapi.errors import RateLimitExceeded
 
 # https://slowapi.readthedocs.io/
 limiter = Limiter(key_func=get_remote_address)
+# Limit per IP. All users behind the Streamlit server share it
+RATE_LIMIT = os.getenv("RATE_LIMIT", "20/minute")
 # Setup fastapi
 app = FastAPI()
 app.state.limiter = limiter
@@ -29,7 +32,7 @@ logfire.instrument_fastapi(app)
 
 # Endpoint for JUAI - bot
 @app.post("/JUAI/ask")
-@limiter.limit("5/minute")
+@limiter.limit(RATE_LIMIT)
 async def rag_documentation(query: Prompt, request: Request):
     # The user query is the prompt that the agent runs
     # HTTPException from FastAPI docs
