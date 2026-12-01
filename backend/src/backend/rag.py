@@ -1,6 +1,8 @@
 # Rag agent
+import os
 from backend.model import nvidia_model
 from pydantic_ai import Agent
+from pydantic_ai_harness import ManagedPrompt
 from backend.data_models import RagResponse
 from backend.constants import VECTOR_DB_PATH
 import lancedb
@@ -12,10 +14,11 @@ vector_db = lancedb.connect(uri=VECTOR_DB_PATH)
 # Use nvidia mdodel
 model = nvidia_model()
 
-# Define system_prompt
-# Move this later on to logfire and Prompt handling / testing
+# The system prompt lives in Logfire (Prompts -> "JUAI System Prompt").
+# DEFAULT_SYSTEM_PROMPT is only used as a fallback if Logfire can't be reached
+# or LOGFIRE_API_KEY is missing. Keep it identical to the production version.
 # This prompt was written with LLM
-system_prompt = (
+DEFAULT_SYSTEM_PROMPT = (
     "Du är en expert på inkomstskattelagen (1999:1229) och specialiserad på kapitel 12. "
     "Du hjälper användaren att hitta och förstå vad lagtexten säger. "
     "Din kunskapsbas består av kapitel 12 i inkomstskattelagen, uppdelad så att varje chunk motsvarar exakt en paragraf (t.ex. 12 kap. 1 §). "
@@ -28,13 +31,23 @@ system_prompt = (
     "Använd alltid verktyget paragraph_search innan du svarar."
 )
 
+# Which label to fetch from Logfire. "production" by default,
+# can be changed in .env (e.g. PROMPT_LABEL=staging) for testing
+PROMPT_LABEL = os.getenv("PROMPT_LABEL", "production")
+
+# https://pydantic.dev/docs/ai/harness/managed-prompt/
+system_prompt = ManagedPrompt(
+    "juai_system_prompt",
+    default=DEFAULT_SYSTEM_PROMPT,
+    label=PROMPT_LABEL,
+)
 
 # Setup the Rag Agent
 rag_agent = Agent(
     model=model,
-    model_settings=ModelSettings(timeout=30),
+    model_settings=ModelSettings(timeout=30, temperature=0), 
     retries=3,
-    system_prompt=system_prompt,
+    capabilities=[system_prompt],
     output_type=RagResponse  # RagResponse BaseModel is used for structured output
 )
 
