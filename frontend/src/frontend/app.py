@@ -35,9 +35,13 @@ def handle_user_input():
             answer = data["answer"]
             # Only show a source when the answer is based on a paragraph.
             if data.get("paragraph_nr"):
-                answer += f"\n\n**Källa:** 12 kap. {data['paragraph_nr']} §"
+                source = f"12 kap. {data['paragraph_nr']} §"
                 if data.get("title"):
-                    answer += f" - {data['title']}"
+                    source += f" - {data['title']}"
+                # The link is built in the backend (url in RagResponse).
+                if data.get("url"):
+                    source = f"[{source}]({data['url']})"
+                answer += f"\n\n**Källa:** {source}"
         # Display answer and store in history.
         with st.chat_message("assistant"):
             st.markdown(answer)

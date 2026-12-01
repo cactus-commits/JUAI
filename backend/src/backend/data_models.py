@@ -1,7 +1,11 @@
+import re
+
 from dotenv import load_dotenv
 from lancedb.embeddings import get_registry
 from lancedb.pydantic import LanceModel, Vector
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, computed_field, field_validator
+
+from backend.constants import LAW_URL
 
 load_dotenv()
 
@@ -54,6 +58,20 @@ class RagResponse(BaseModel):
         if isinstance(value, str) and value.strip().lower() in ("", "none", "null"):
             return None
         return value
+
+    # Link to the paragraph, built in code so the model can't invent addresses.
+    # A computed field is not part of the schema sent to the model,
+    # but it is included in the JSON the API returns.
+    @computed_field
+    @property
+    def url(self) -> str | None:
+        if not self.paragraph_nr:
+            return None
+        # Only digits, optionally followed by a letter, e.g. "26" or "6 a"
+        anchor = self.paragraph_nr.replace(" ", "")
+        if not re.fullmatch(r"\d+[a-z]?", anchor):
+            return None
+        return f"{LAW_URL}#K12P{anchor}"
 
 # Detta dunkar inte att ha med för modellen verkar det som - ta bort??
 #     abstained: bool = Field(

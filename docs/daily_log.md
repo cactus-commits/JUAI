@@ -360,3 +360,16 @@ uv run ingestion.py # behövs för att få in data i lancedb
 
 #### Todo:
 - Stålhättor nämner inte 5 000 kr-gränsen. Facit för fråga 5 i prompt_tests.md behöver uppdateras (#34)
+
+
+### Länk till paragrafen i källraden (#21)
+
+#### Beskrivning:
+- Länken går till lagen på riksdagen.se. Där har varje paragraf ett eget ankare, t.ex. `#K12P26`, och adressen innehåller ingen utgåva som Skatteverkets
+- `RagResponse` har fått fältet `url`. Det byggs i koden från `paragraph_nr`, så modellen kan inte hitta på adresser. Fältet skickas inte till modellen men kommer med i svaret från API:t
+- `app.py` gör källraden till en länk
+- Testat: alla 37 paragrafer i LanceDB får ett ankare som finns på sidan. "Får jag dra av resor till jobbet?" länkar till 26 §, "Vad är räntan på bolån?" ger `url: null` och ingen källa
+
+#### Information:
+- backend/src/backend/constants.py, backend/src/backend/data_models.py, frontend/src/frontend/app.py
+- 6 a § finns i två versioner på Riksdagens sida, länken går till den första
