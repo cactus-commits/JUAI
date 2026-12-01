@@ -331,9 +331,11 @@ uv run ingestion.py # behövs för att få in data i lancedb
 - Lärdom: modellen svarar olika mellan körningar, så en del av skillnaden mellan v2 och v3 kan vara slump. Allt går inte heller att lösa i prompten. Källrad och länkar är säkrare att lösa i koden
 
 
-### 1/12 - Källraden bara när svaret har en paragraf (#24)
+### 1/12
 
 #### Medverkande: Alex
+
+### Källraden bara när svaret har en paragraf (#24)
 
 #### Beskrivning:
 - `paragraph_nr` och `title` i `RagResponse` är nu valfria. Fältbeskrivningen säger åt modellen att lämna dem tomma när svaret inte bygger på någon paragraf
@@ -343,7 +345,18 @@ uv run ingestion.py # behövs för att få in data i lancedb
 
 #### Information:
 - backend/src/backend/data_models.py, frontend/src/frontend/app.py
-- Docker-containrarna `backend` och `frontend` kör gammal kod på port 8000 och 8501. Stoppa dem innan ni kör lokalt, annars pratar Streamlit med den gamla backenden
+
+
+### 2 § följer alltid med i sökningen (#13)
+
+#### Beskrivning:
+- 2 § har gränserna 15 000 kr (resor till jobbet) och 5 000 kr (övriga utgifter). `paragraph_search` lägger nu alltid till den sist, märkt som bakgrund, om den inte redan är bland de 5 träffarna
+- Fältbeskrivningen för `paragraph_nr` säger att 2 § bara ska vara källa när frågan mest handlar om beloppsgränserna. Annars blir 2 § lätt källa för allt
+- 21 § kapas inte. Den är 473 tokens och Cohere-modellen läser 512. Ingen annan paragraf är över 314
+- Testat: "Får jag dra av resor till jobbet?" nämner 15 000 kr med källa 26 §. "Finns det någon gräns…" ger 2 §, vilket stämmer. Stålhättor ger fortfarande 32 §
+
+#### Information:
+- backend/src/backend/rag.py, backend/src/backend/data_models.py
 
 #### Todo:
-- #21: länk till paragrafen, byggd i koden utifrån `paragraph_nr`
+- Stålhättor nämner inte 5 000 kr-gränsen. Facit för fråga 5 i prompt_tests.md behöver uppdateras (#34)

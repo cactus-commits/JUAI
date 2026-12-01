@@ -35,7 +35,7 @@ class RagResponse(BaseModel):
     # line when the answer is not based on chapter 12
     paragraph_nr: str | None = Field(
         default=None,
-        description="Number of the paragraph the answer is based on, e.g. '26' or '6 a'. Must be one of the retrieved paragraphs. Leave empty (null) if the answer is not based on any retrieved paragraph, e.g. when the question is outside chapter 12."
+        description="Number of the paragraph the answer is based on, e.g. '26' or '6 a'. Must be one of the retrieved paragraphs. Only use '2' if the question is mainly about the amount limits; otherwise choose the paragraph that covers the deduction itself. Leave empty (null) if the answer is not based on any retrieved paragraph, e.g. when the question is outside chapter 12."
     )
     # law_nr: str = Field(description="law number in this format 'Lag()") - only one law
     title: str | None = Field(
