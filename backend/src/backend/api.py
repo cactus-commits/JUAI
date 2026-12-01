@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException, Request
 from backend.data_models import Prompt
 import logfire
 from backend.rag import rag_agent
-from pydantic_ai.exceptions import ModelAPIError
+from pydantic_ai.exceptions import ModelAPIError, UnexpectedModelBehavior
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -38,9 +38,10 @@ async def rag_documentation(query: Prompt, request: Request):
     # HTTPException from FastAPI docs
     # https://fastapi.tiangolo.com/tutorial/handling-errors/
     # ModelAPIError: parent class of all model API errors
+    # UnexpectedModelBehavior: e.g. the output could not be parsed after all retries
     try:
         result = await rag_agent.run(query.prompt)
-    except ModelAPIError:
+    except (ModelAPIError, UnexpectedModelBehavior):
         raise HTTPException(
             status_code=503,
             detail="Tjänsten svarar inte, försök igen")

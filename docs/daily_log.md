@@ -373,3 +373,26 @@ uv run ingestion.py # behövs för att få in data i lancedb
 #### Information:
 - backend/src/backend/constants.py, backend/src/backend/data_models.py, frontend/src/frontend/app.py
 - 6 a § finns i två versioner på Riksdagens sida, länken går till den första
+
+### Högre rate limit i backend
+
+#### Beskrivning:
+- Backend ser bara Streamlit-serverns IP, så alla användare delade på 5 frågor i minuten. Nu är gränsen 20/minut
+- Gränsen läses från `RATE_LIMIT` i .env, så den kan ändras i Docker och Azure utan att röra koden. Flera gränser skrivs med semikolon, t.ex. `20/minute;200/day`
+- Testat: med `RATE_LIMIT=2/minute` fick tredje frågan 429
+
+#### Information:
+- backend/src/backend/api.py, .env.example
+
+
+### Tydliga felmeddelanden i chatten
+
+#### Beskrivning:
+- Förut kom en lång felkod på skärmen om backend var nere, och inget hände medan boten tänkte. Det såg trasigt ut
+- Nu snurrar en spinner medan svaret laddas, och vid fel kommer ett vanligt meddelande, t.ex. "för många frågor" eller "modellen svarar inte"
+- Varje användare får ställa 5 frågor i minuten. Gränsen i backend gäller alla tillsammans, så annars kan en person ta alla frågor
+- Backend gav fel 500 när modellens svar inte gick att läsa. Nu blir det 503 med samma meddelande som när modellen inte svarar
+- Testat: backend avstängd ger meddelandet i stället för felkod, och sjätte frågan inom en minut stoppas
+
+#### Information:
+- frontend/src/frontend/app.py, backend/src/backend/api.py
