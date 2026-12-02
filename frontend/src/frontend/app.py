@@ -1,8 +1,14 @@
+import os
 import time
 import requests
 import streamlit as st
+from dotenv import load_dotenv
 
-BASE_URL = "http://127.0.0.1:8000/JUAI/ask"
+load_dotenv()
+
+# Backend address without path, e.g. http://backend:8000 in Docker.
+BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
+ASK_URL = f"{BACKEND_URL}/JUAI/ask"
 
 # Max questions per minute for one user. The backend limit is shared by all users.
 SESSION_LIMIT = 5
@@ -39,7 +45,7 @@ def session_limit_reached():
 def ask_backend(prompt):
     try:
         # Send question in same format as Prompt in data_models.py.
-        response = requests.post(BASE_URL, json={"prompt": prompt}, timeout=60)
+        response = requests.post(ASK_URL, json={"prompt": prompt}, timeout=60)
     except (requests.ConnectionError, requests.Timeout):
         return None, "JUAI går inte att nå just nu, försök igen om en stund."
     if response.status_code != 200:

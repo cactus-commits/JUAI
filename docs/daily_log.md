@@ -386,3 +386,15 @@ uv run ingestion.py # behövs för att få in data i lancedb
 
 #### Information:
 - backend/src/backend/api.py, frontend/src/frontend/app.py, .env.example
+
+### Backend-adressen från .env (#69)
+
+#### Beskrivning:
+- Adressen till backend stod skriven rakt i koden. Nu läser frontend den från `BACKEND_URL` i .env. Står inget där används `http://127.0.0.1:8000`, så lokalt funkar allt som förut. I Docker och Azure ligger backend på en annan adress, och då sätts variabeln till den
+- I variabeln står bara adressen, t.ex. `http://backend:8000`. Resten, `/JUAI/ask`, lägger koden till själv
+- Frontend läste inte .env alls förut. Nu gör den det. Paketet som läser filen, `python-dotenv`, står i frontendens pyproject så att det följer med in i Docker-imagen
+- Testat: utan `BACKEND_URL` kommer svaret som vanligt. Med en adress där ingen backend finns, `http://127.0.0.1:9999`, står det "JUAI går inte att nå just nu"
+
+#### Information:
+- frontend/src/frontend/app.py, frontend/pyproject.toml, uv.lock, .env.example
+- Nytt paket, så `uv.lock` ändras. Det gör #30 och #35 också, så merga dem en i taget
