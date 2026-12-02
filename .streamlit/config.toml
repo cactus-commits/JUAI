@@ -1,0 +1,9 @@
+[theme]
+base = "dark"
+primaryColor = "#6CC197"
+backgroundColor = "#111814"
+secondaryBackgroundColor = "#1C2620"
+textColor = "#E6ECE8"
+borderColor = "#2E3B33"
+baseRadius = "large"
+buttonRadius = "full"

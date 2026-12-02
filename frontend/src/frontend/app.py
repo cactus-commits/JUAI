@@ -17,6 +17,16 @@ ERROR_MESSAGES = {
     503: "Språkmodellen svarar inte just nu, försök igen.",
 }
 DEFAULT_ERROR = "Något gick fel, försök igen."
+DISCLAIMER = (
+    "Inte skatterådgivning, och inte från Skatteverket. "
+    "Svaren kan bli fel, så kolla med Skatteverket innan du deklarerar."
+)
+
+EXAMPLE_QUESTIONS = [
+    "Får jag dra av resor till jobbet?",
+    "Vad är maximibeloppet?",
+    "Vad är räntan på bolån?",
+]
 
 # Create empty list for chat-history.
 def init_session_states():
@@ -25,13 +35,25 @@ def init_session_states():
     # Timestamps of questions sent, used for the limit per session.
     if "question_times" not in st.session_state:
         st.session_state.question_times = []
+    # The intro bubble is animated only the first time the page loads.
+    if "intro_shown" not in st.session_state:
+        st.session_state.intro_shown = False
+    # Question from an example button, answered on the next run.
+    if "pending_question" not in st.session_state:
+        st.session_state.pending_question = None
+
+# Shows one message, with the source as a smaller line under the answer.
+def show_message(message):
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+        if message.get("source"):
+            st.caption(f"Källa: {message['source']}")
 
 # Creates all previous messages and answers as chat bubbles.
 # Necessary because streamlit reruns the whole script.
 def display_chat_messages():
     for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+        show_message(message)
 
 # True if the user has sent SESSION_LIMIT questions in the last minute.
 def session_limit_reached():
@@ -47,55 +69,121 @@ def ask_backend(prompt):
         # Send question in same format as Prompt in data_models.py.
         response = requests.post(ASK_URL, json={"prompt": prompt}, timeout=60)
     except (requests.ConnectionError, requests.Timeout):
-        return None, "JUAI går inte att nå just nu, försök igen om en stund."
+        return None, "Tjänsten går inte att nå just nu, försök igen om en stund."
     if response.status_code != 200:
         return None, ERROR_MESSAGES.get(response.status_code, DEFAULT_ERROR)
     return response.json(), None
 
-# Receives a new question, sends it to backend and displays the answer.
-def handle_user_input():
-    # The square of text at the bottom. Only runs if user-input.
-    if prompt := st.chat_input("Ställ en fråga om avdrag i tjänst"):
-        # Displays the question and stores in history.
-        with st.chat_message("user"):
-            st.markdown(prompt)
-        st.session_state.messages.append({"role": "user", "content": prompt})
+# Builds the source line from the answer, or None if the answer has no paragraph.
+def build_source(data):
+    if not data.get("paragraph_nr"):
+        return None
+    source = f"12 kap. {data['paragraph_nr']} §"
+    if data.get("title"):
+        source += f" - {data['title']}"
+    # The link is built in the backend (url in RagResponse).
+    if data.get("url"):
+        source = f"[{source}]({data['url']})"
+    return source
 
-        if session_limit_reached():
-            st.warning(f"Du kan ställa {SESSION_LIMIT} frågor i minuten. Vänta en stund och försök igen.")
-            return
-        st.session_state.question_times.append(time.time())
+# Callbacks run before the script reruns, so the buttons are already hidden on that run.
+def ask_example(question):
+    st.session_state.pending_question = question
 
-        with st.spinner("JUAI letar i lagtexten..."):
-            data, error = ask_backend(prompt)
-        if error:
-            st.error(error)
-            return
+# Empties the chat. question_times is kept, otherwise clearing would bypass the limit.
+def clear_chat():
+    st.session_state.messages = []
 
-        # Answer has same fields as RagResponse in data_models.py.
-        answer = data["answer"]
-        # Only show a source when the answer is based on a paragraph.
-        if data.get("paragraph_nr"):
-            source = f"12 kap. {data['paragraph_nr']} §"
-            if data.get("title"):
-                source += f" - {data['title']}"
-            # The link is built in the backend (url in RagResponse).
-            if data.get("url"):
-                source = f"[{source}]({data['url']})"
-            answer += f"\n\n**Källa:** {source}"
-        # Display answer and store in history.
-        with st.chat_message("assistant"):
-            st.markdown(answer)
-        st.session_state.messages.append({"role": "assistant", "content": answer})
-            
+# Three example questions in a row, only before the first question.
+def example_buttons():
+    columns = st.columns(3)
+    for column, question in zip(columns, EXAMPLE_QUESTIONS):
+        with column:
+            st.button(question, on_click=ask_example, args=(question,), width="stretch")
+
+# Sends the question to the backend and displays the question and the answer.
+def answer_question(prompt):
+    # Displays the question and stores in history.
+    show_message({"role": "user", "content": prompt})
+    st.session_state.messages.append({"role": "user", "content": prompt})
+
+    if session_limit_reached():
+        st.warning(f"Du kan ställa {SESSION_LIMIT} frågor i minuten. Vänta en stund och försök igen.")
+        return
+    st.session_state.question_times.append(time.time())
+
+    with st.spinner("Letar i lagtexten..."):
+        data, error = ask_backend(prompt)
+    if error:
+        st.error(error)
+        return
+
+    # Answer has same fields as RagResponse in data_models.py.
+    message = {"role": "assistant", "content": data["answer"], "source": build_source(data)}
+    # Display answer and store in history.
+    show_message(message)
+    st.session_state.messages.append(message)
+
+def header():
+    st.title("Kan jag dra av det här?")
+    st.markdown(
+        "Fråga om resor till jobbet, arbetsrum, verktyg och andra avdrag i tjänsten. "
+        "Svaren bygger på 12 kap. inkomstskattelagen."
+    )
+
+INTRO_PARTS = [
+    "**Det här kan jag:** svara på frågor om avdrag i inkomstslaget tjänst, "
+    "alltså för dig som är anställd, och visa vilken paragraf svaret bygger på.",
+    "**Det här kan jag inte:** sånt som inte står i 12 kap. (t.ex. ränteavdrag, "
+    "ROT/RUT eller avdrag i ett företag), räkna på din deklaration eller ge personliga råd.",
+    "Ställ en fråga i taget, jag minns tyvärr inte den förra frågan.",
+]
+
+# Yields the intro word by word, with a short pause between the parts.
+def intro_stream():
+    for i, part in enumerate(INTRO_PARTS):
+        if i > 0:
+            time.sleep(0.6)
+            yield "\n\n"
+        for word in part.split(" "):
+            yield word + " "
+            time.sleep(0.03)
+
+# Chat bubble about what the bot can and cannot do.
+# Animated only on first page load, Streamlit reruns the script on every question.
+def intro_message():
+    with st.chat_message("assistant"):
+        if st.session_state.intro_shown:
+            st.markdown("\n\n".join(INTRO_PARTS))
+        else:
+            st.write_stream(intro_stream())
+            st.session_state.intro_shown = True
 
 def layout():
-    st.markdown("# JUAI")
-    st.markdown("Ställ en fråga om avdrag i inkomstslaget tjänst (12 kap. inkomstskattelagen)")
-    st.caption("Disclaimer: Detta är inte skatterådgivning")
+    # Must be the first Streamlit call, sets the browser tab title and icon.
+    st.set_page_config(page_title="Kan jag dra av det här?", page_icon="🤔")
+    header()
+    intro_message()
+
+    # The square of text at the bottom, with the disclaimer under it.
+    # The clear button is filled in last, when we know if the chat has messages.
+    with st.bottom:
+        clear_slot = st.empty()
+        typed = st.chat_input("Ställ en fråga om avdrag i tjänst")
+        st.caption(DISCLAIMER)
+
+    # A typed question or one from an example button.
+    prompt = typed or st.session_state.pending_question
+    st.session_state.pending_question = None
 
     display_chat_messages()
-    handle_user_input()
+    if not st.session_state.messages and not prompt:
+        example_buttons()
+    if prompt:
+        answer_question(prompt)
+
+    if st.session_state.messages:
+        clear_slot.button("Töm chatten", icon=":material/delete:", type="tertiary", on_click=clear_chat)
 
 # Runs when app starts with streamlit run.
 # History must exist before layout() tries to display it.
