@@ -399,6 +399,10 @@ uv run ingestion.py # behövs för att få in data i lancedb
 - frontend/src/frontend/app.py, frontend/pyproject.toml, uv.lock, .env.example
 - Nytt paket, så `uv.lock` ändras. Det gör #30 och #35 också, så merga dem en i taget
 
+### 2/12
+
+#### Medverkande: Alex
+
 ### Layout och design i frontend (#27)
 
 #### Beskrivning:
@@ -408,8 +412,7 @@ uv run ingestion.py # behövs för att få in data i lancedb
 - Tre exempelfrågor som knappar innan första frågan: resor till jobbet, maximibeloppet och räntan på bolån. Den sista visar att boten säger nej till frågor utanför 12 kap.
 - Källan är en egen mindre rad under svaret, så den inte ser ut som en del av texten
 - Knappen "Töm chatten" rensar historiken men inte gränsen på 5 frågor i minuten, annars kunde man komma runt den genom att tömma
-- Färgerna ligger i `.streamlit/config.toml`: mörk bakgrund med grönt, mer rundade hörn. Inte blått, så boten inte ser ut att komma från Skatteverket
-- Bara Streamlits egna komponenter och temafilen, ingen egen CSS, eftersom sånt brukar gå sönder när Streamlit uppdateras
+- Färgerna ligger i `.streamlit/config.toml`
 - Testat med Streamlits `AppTest` mot backend: alla tre knapparna ger svar, de försvinner efter första frågan, källraden har länk och saknas på bolånefrågan, och tömningen nollställer chatten
 
 #### Information:
