@@ -330,6 +330,91 @@ uv run ingestion.py # behövs för att få in data i lancedb
 - Testa en ny version: sätt labeln `staging` på den i Logfire, lägg `PROMPT_LABEL=staging` i .env och starta om backend. Ta bort raden när testet är klart
 - Lärdom: modellen svarar olika mellan körningar, så en del av skillnaden mellan v2 och v3 kan vara slump. Allt går inte heller att lösa i prompten. Källrad och länkar är säkrare att lösa i koden
 
+
+### 1/12
+
+#### Medverkande: Alex
+
+### Källraden bara när svaret har en paragraf (#24)
+
+#### Beskrivning:
+- `paragraph_nr` och `title` i `RagResponse` är nu valfria. Fältbeskrivningen säger åt modellen att lämna dem tomma när svaret inte bygger på någon paragraf
+- Modellen skrev ibland "None" som text i stället för null, så en validator gör om "None", "null" och tom text till None
+- `app.py` visar källraden bara när `paragraph_nr` finns
+- Testat: "Vad är räntan på bolån?" ger svar utan källa, "Får jag dra av resor till jobbet?" ger källa 26 § Arbetsresor
+
+#### Information:
+- backend/src/backend/data_models.py, frontend/src/frontend/app.py
+
+
+### 2 § följer alltid med i sökningen (#13)
+
+#### Beskrivning:
+- 2 § har gränserna 15 000 kr (resor till jobbet) och 5 000 kr (övriga utgifter). `paragraph_search` lägger nu alltid till den sist, märkt som bakgrund, om den inte redan är bland de 5 träffarna
+- Fältbeskrivningen för `paragraph_nr` säger att 2 § bara ska vara källa när frågan mest handlar om beloppsgränserna. Annars blir 2 § lätt källa för allt
+- 21 § kapas inte. Den är 473 tokens och Cohere-modellen läser 512. Ingen annan paragraf är över 314
+- Testat: "Får jag dra av resor till jobbet?" nämner 15 000 kr med källa 26 §. "Finns det någon gräns…" ger 2 §, vilket stämmer. Stålhättor ger fortfarande 32 §
+
+#### Information:
+- backend/src/backend/rag.py, backend/src/backend/data_models.py
+
 #### Todo:
-- #24: gör `paragraph_nr` och `title` valfria i `RagResponse` och visa bara källraden i `app.py` när de finns
-- #21: länk till originaltexten för rätt paragraf. Länken ska byggas i koden, inte av modellen
+- Stålhättor nämner inte 5 000 kr-gränsen. Facit för fråga 5 i prompt_tests.md behöver uppdateras (#34)
+
+
+### Länk till paragrafen i källraden (#21)
+
+#### Beskrivning:
+- Länken går till lagen på riksdagen.se. Där har varje paragraf ett eget ankare, t.ex. `#K12P26`, och adressen innehåller ingen utgåva som Skatteverkets
+- `RagResponse` har fått fältet `url`. Det byggs i koden från `paragraph_nr`, så modellen kan inte hitta på adresser. Fältet skickas inte till modellen men kommer med i svaret från API:t
+- `app.py` gör källraden till en länk
+- Testat: alla 37 paragrafer i LanceDB får ett ankare som finns på sidan. "Får jag dra av resor till jobbet?" länkar till 26 §, "Vad är räntan på bolån?" ger `url: null` och ingen källa
+
+#### Information:
+- backend/src/backend/constants.py, backend/src/backend/data_models.py, frontend/src/frontend/app.py
+- 6 a § finns i två versioner på Riksdagens sida, länken går till den första
+
+### Högre rate limit och tydliga felmeddelanden (#68, #70)
+
+#### Beskrivning:
+- Backend ser bara Streamlit-serverns IP, så alla användare delade på 5 frågor i minuten. Testade flera samtidigt fick de "för många frågor" fast de bara ställt en fråga var
+- Backend släpper nu igenom 20 frågor i minuten. Gränsen läses från `RATE_LIMIT` i .env, så den kan ändras i Docker och Azure utan att röra koden. Flera gränser skrivs med semikolon, t.ex. `20/minute;200/day`
+- Gränsen i backend gäller alla tillsammans. Därför får varje användare dessutom ställa 5 frågor i minuten i frontend, annars kan en person ta allihop
+- Förut kom en lång felkod på skärmen om backend var nere, och inget hände medan boten tänkte. Det såg trasigt ut. Nu snurrar en spinner medan svaret laddas, och vid fel kommer ett vanligt meddelande, t.ex. "för många frågor" eller "modellen svarar inte"
+- Backend gav fel 500 när modellens svar inte gick att läsa. Nu blir det 503 med samma meddelande som när modellen inte svarar
+- Testat: med `RATE_LIMIT=2/minute` stoppades tredje frågan, sjätte frågan inom en minut stoppas i frontend, och med backend avstängd kommer meddelandet i stället för en felkod
+
+#### Information:
+- backend/src/backend/api.py, frontend/src/frontend/app.py, .env.example
+
+### Backend-adressen från .env (#69)
+
+#### Beskrivning:
+- Adressen till backend stod skriven rakt i koden. Nu läser frontend den från `BACKEND_URL` i .env. Står inget där används `http://127.0.0.1:8000`, så lokalt funkar allt som förut. I Docker och Azure ligger backend på en annan adress, och då sätts variabeln till den
+- I variabeln står bara adressen, t.ex. `http://backend:8000`. Resten, `/JUAI/ask`, lägger koden till själv
+- Frontend läste inte .env alls förut. Nu gör den det. Paketet som läser filen, `python-dotenv`, står i frontendens pyproject så att det följer med in i Docker-imagen
+- Testat: utan `BACKEND_URL` kommer svaret som vanligt. Med en adress där ingen backend finns, `http://127.0.0.1:9999`, står det "JUAI går inte att nå just nu"
+
+#### Information:
+- frontend/src/frontend/app.py, frontend/pyproject.toml, uv.lock, .env.example
+- Nytt paket, så `uv.lock` ändras. Det gör #30 och #35 också, så merga dem en i taget
+
+### 2/12
+
+#### Medverkande: Alex
+
+### Layout och design i frontend (#27)
+
+#### Beskrivning:
+- Det användaren ser heter nu "Kan jag dra av det här?", både rubriken och fliken i webbläsaren. Repot, endpointen och prompten i Logfire heter fortfarande JUAI. Spinnern och felet när backend inte svarar säger inte JUAI längre
+- När sidan laddas skriver boten fram en pratbubbla, en del i taget, om vad den kan och inte kan. Där står också att den inte minns förra frågan, eftersom bara den senaste frågan skickas till backend. Animationen körs bara första gången, annars hade den spelats upp vid varje fråga
+- Disclaimern ligger under inmatningsfältet, så den syns hela tiden
+- Tre exempelfrågor som knappar innan första frågan: resor till jobbet, maximibeloppet och räntan på bolån. Den sista visar att boten säger nej till frågor utanför 12 kap.
+- Källan är en egen mindre rad under svaret, så den inte ser ut som en del av texten
+- Knappen "Töm chatten" rensar historiken men inte gränsen på 5 frågor i minuten, annars kunde man komma runt den genom att tömma
+- Färgerna ligger i `.streamlit/config.toml`
+- Testat med Streamlits `AppTest` mot backend: alla tre knapparna ger svar, de försvinner efter första frågan, källraden har länk och saknas på bolånefrågan, och tömningen nollställer chatten
+
+#### Information:
+- frontend/src/frontend/app.py, .streamlit/config.toml
+- Streamlit läser `config.toml` från mappen man startar i, så kör `streamlit run` från rotmappen. Dockerfilen för frontend (#29) måste kopiera med mappen

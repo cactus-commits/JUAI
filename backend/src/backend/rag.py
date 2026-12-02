@@ -63,12 +63,26 @@ def paragraph_search(query: str) -> str:
     Args:
         query: Short Swedish search phrase, e.g. 'avdrag för bil i tjänsten'.
     """
-    results = vector_db["paragraphs"].search(query).limit(5).to_list()
+    table = vector_db["paragraphs"]
+    results = table.search(query).limit(5).to_list()
 
     if not results:
         return "Inga relevanta paragrafer hittades."
 
-    return "\n\n".join(
+    text = "\n\n".join(
         f"Paragraf: {r['paragraph_nr']}\nInnehåll: {r['content']}"
         for r in results
     )
+
+    # 2 § holds the amount limits (15 000 kr for commuting, 5 000 kr for other
+    # expenses) that apply to many other paragraphs, so always include it.
+    # It is marked as background so the model doesn't cite it as the source.
+    if not any(r["chunk_id"] == "il_12_2" for r in results):
+        limits = table.search().where("chunk_id = 'il_12_2'").limit(1).to_list()
+        if limits:
+            text += (
+                "\n\nBakgrund (beloppsgränser som gäller flera paragrafer):\n"
+                f"Paragraf: 2\nInnehåll: {limits[0]['content']}"
+            )
+
+    return text
