@@ -418,3 +418,30 @@ uv run ingestion.py # behövs för att få in data i lancedb
 #### Information:
 - frontend/src/frontend/app.py, .streamlit/config.toml
 - Streamlit läser `config.toml` från mappen man startar i, så kör `streamlit run` från rotmappen. Dockerfilen för frontend (#29) måste kopiera med mappen
+
+---
+
+### 3/12 - Docker (#28–#32)
+
+#### Medverkande: Rickard
+
+#### Beskrivning:
+- Skapat `dockerfiles/backend.dockerfile` och `dockerfiles/frontend.dockerfile` med `ragbit` (AI_ops lektion 12) som mall
+- Skapat `docker-compose.yaml` med tjänsterna `backend` (port 8000) och `frontend` (port 8501)
+    - frontend har `depends_on: backend` och `BACKEND_URL=http://backend:8000` under `environment:`
+    - `environment:` skriver över `BACKEND_URL` i .env, så samma .env fungerar både lokalt och i Docker
+- Frontend-imagen kopierar in `.streamlit/` från repo-roten (`COPY .streamlit .streamlit`). Streamlit letar efter `.streamlit/config.toml` i mappen den startas från, så utan raden följde inte temat med
+- Testat `PYTHONPATH=/app/backend` i backend-dockerfilen: servern startar även utan raden, eftersom `uv sync` installerar backend-paketet i containerns .venv så jag tog bort den raden.
+
+#### Information:
+- dockerfiles/backend.dockerfile, dockerfiles/frontend.dockerfile, docker-compose.yaml, .dockerignore
+- Köra: `docker compose up --build` från repo-roten, öppna http://localhost:8501
+- Testat:
+    - varje image för sig med `docker build` och `docker run`
+    - med compose: frågan "Får jag dra av resor till jobbet?" gav svar med källa 26 § och länk, och 15 000 kr från 2 §
+    - temat syns i containern (grön bakgrund, rundade knappar)
+
+#### Todo:
+- Logfire svarar 401 när systemprompten hämtas om .env saknar en giltig `LOGFIRE_API_KEY` för gruppens projekt. Då används `DEFAULT_SYSTEM_PROMPT` i stället för production-prompten. Gäller både lokalt och i Docker
+- `image:` i compose sätts när vi pushar till Azure (#33)
+- Automatiskt test av containrarna i GitHub Actions hör till #35 (se `docker-test` i ragbit_cicd_yt/.github/workflows/ci.yaml)
