@@ -445,3 +445,32 @@ uv run ingestion.py # behövs för att få in data i lancedb
 - Logfire svarar 401 när systemprompten hämtas om .env saknar en giltig `LOGFIRE_API_KEY` för gruppens projekt. Då används `DEFAULT_SYSTEM_PROMPT` i stället för production-prompten. Gäller både lokalt och i Docker
 - `image:` i compose sätts när vi pushar till Azure (#33)
 - Automatiskt test av containrarna i GitHub Actions hör till #35 (se `docker-test` i ragbit_cicd_yt/.github/workflows/ci.yaml)
+
+---
+
+### 3/12 - Prompt, llm judge, evals, eval_models och cases
+
+#### Medverkande: Miranda, Lisa, Rickard
+
+#### Beskrivning: 
+- skapat llm judges för (i backend/src/backend/llm_judges.py):
+*Note: delat upp dem för olika syften så att inte alla kollar alla cases*
+    - språk-kontroll (language_judge)
+    - orelaterade frågor (abstain_judge)
+    - språk-ton (tone_judge)
+- cases.py: skapat olika cases för att testa hur llm judge svarar
+- eval_models.py: dataclass för att kontrollera paragraf
+- evals.py: för att köra testerna
+
+- Skapat en ny prompt (se v. 5) där den ska svara sarkastiskt och drygt (Djävulens advokat)
+
+#### Information: - vilken fil du jobbat i - var finns ytterligare information - ex mapp/fil
+- evals.py
+- llm_judge.py
+- eval_models.py
+- cases.py
+
+#### Todo: (om det är något särskilt som ska göras härnäst. Antingen att ta vid/granska eller göra för att vara up to date)
+- Fortsätta testa och utveckla llm-judges och prompt för ännu bättre/roligare resultat
+
+--- 
