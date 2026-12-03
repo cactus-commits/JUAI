@@ -8,4 +8,3 @@
 **/.pytest_cache
 **/*.ipynb
 **/ingestion.py
-**/pdfs_to_text.py

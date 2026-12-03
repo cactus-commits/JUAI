@@ -8,6 +8,10 @@ RUN pip install --no-cache-dir uv
 
 WORKDIR /app/frontend/src/frontend
 
+COPY frontend frontend
+
+COPY .streamlit .streamlit
+
 RUN uv sync --no-dev
 
 CMD ["uv", "run", "streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
