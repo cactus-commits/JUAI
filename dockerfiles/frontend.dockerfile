@@ -8,8 +8,6 @@ RUN pip install --no-cache-dir uv
 
 WORKDIR /app/frontend/src/frontend
 
-COPY frontend frontend
-
 COPY .streamlit .streamlit
 
 RUN uv sync --no-dev

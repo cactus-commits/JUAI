@@ -441,11 +441,6 @@ uv run ingestion.py # behövs för att få in data i lancedb
     - med compose: frågan "Får jag dra av resor till jobbet?" gav svar med källa 26 § och länk, och 15 000 kr från 2 §
     - temat syns i containern (grön bakgrund, rundade knappar)
 
-#### Todo:
-- Logfire svarar 401 när systemprompten hämtas om .env saknar en giltig `LOGFIRE_API_KEY` för gruppens projekt. Då används `DEFAULT_SYSTEM_PROMPT` i stället för production-prompten. Gäller både lokalt och i Docker
-- `image:` i compose sätts när vi pushar till Azure (#33)
-- Automatiskt test av containrarna i GitHub Actions hör till #35 (se `docker-test` i ragbit_cicd_yt/.github/workflows/ci.yaml)
-
 ---
 
 ### 3/12 - Prompt, llm judge, evals, eval_models och cases
@@ -472,5 +467,8 @@ uv run ingestion.py # behövs för att få in data i lancedb
 
 #### Todo: (om det är något särskilt som ska göras härnäst. Antingen att ta vid/granska eller göra för att vara up to date)
 - Fortsätta testa och utveckla llm-judges och prompt för ännu bättre/roligare resultat
+- `image:` i compose sätts när vi pushar till Azure (#33)
+- Automatiskt test av containrarna i GitHub Actions hör till #35 (se `docker-test` i ragbit_cicd_yt/.github/workflows/ci.yaml)
+- kör uv run evals.py för att testa prompten
 
 --- 
