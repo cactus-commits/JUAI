@@ -133,6 +133,7 @@ git checkout -b {your_cd_branch}            # ny branch för CD
 3. Skapa infra mapp i root 
 https://github.com/AIgineerAB/AI_ops/tree/main/14_ci_cd/infra
 
+```tree
 .
 ├── acr.tf
 ├── api.tf
@@ -144,6 +145,7 @@ https://github.com/AIgineerAB/AI_ops/tree/main/14_ci_cd/infra
 ├── terraform.tfstate
 ├── terraform.tfstate.backup
 └── web_app.tf
+```
 
 4. gå in i infra mappen
 ```bash
@@ -158,8 +160,8 @@ terraform output                   # visar bl.a. acr_name
 I docker-compose.yaml: 
 `acr_name` från output + latest tag 
 
-Såhär: 
-{} ska bort och ersättas med acr_name från outputen. 
+  - Såhär: 
+    {} ska bort och ersättas med acr_name från outputen. 
 
 ```yaml
 # Image frontend : 
@@ -200,15 +202,14 @@ image: {acr_name_here}/backend:latest
 
 ACR = Azure Container Registry
 
-| Secret | Värde | Var du hittar värdet | 
-|---|---|
-| `REGISTRY_URL` | `<acrnamn>.azurecr.io` | ditt ACR → Access keys → Login server
-| `REGISTRY_USERNAME` | `<acrnamn>` | ditt ACR → Access keys → Username
-| `REGISTRY_PASSWORD` | lösenordet från Access keys | ditt ACR → Access keys → password
-| `AZURE_CLIENT_ID` | identitetens Client ID | Managed Identities → id-ragbit-github → Overview → Client ID
-| `AZURE_TENANT_ID` | Tenant ID | Azure Portal → Microsoft Entra ID → Overview → Tenant ID
-| `AZURE_SUBSCRIPTION_ID` | Subscription ID | Managed Identities → id-ragbit-github → Overview → Subscription id
-
+| Secret | Värde | Var du hittar värdet |
+|---|---|---|
+| `REGISTRY_URL` | `<acrnamn>.azurecr.io` | Ditt ACR → **Access keys** → **Login server** |
+| `REGISTRY_USERNAME` | `<acrnamn>` | Ditt ACR → **Access keys** → **Username** |
+| `REGISTRY_PASSWORD` | Lösenordet från Access keys | Ditt ACR → **Access keys** → **password** |
+| `AZURE_CLIENT_ID` | Identitetens Client ID | **Managed Identities** → `id-ragbit-github` → **Overview** → **Client ID** |
+| `AZURE_TENANT_ID` | Tenant ID | Azure Portal → **Microsoft Entra ID** → **Overview** → **Tenant ID** |
+| `AZURE_SUBSCRIPTION_ID` | Subscription ID | **Managed Identities** → `id-ragbit-github` → **Overview** → **Subscription ID** |
 
 ## Kör CD första gången 
 - Skapa cd.yaml - https://github.com/AIgineerAB/AI_ops/blob/main/14_ci_cd/.github/workflows/cd.yaml
@@ -221,7 +222,6 @@ git push -u origin {din_cd_branch}
 ```
 
 - PR → vänta på grön CI → Merge → CD körs. Kontrollera att `backend` och `frontend` finns under ACR → Repositories.
-
 
 
 ## Azure Portal: backend (`ragbit-api`)
