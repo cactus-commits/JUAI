@@ -25,10 +25,12 @@ dataset = Dataset(
     ],
 )
 
+
 # Run agent for evaluation
 async def run_agent(prompt: str) -> RagResponse:
     result = await rag_agent.run(prompt)
     return result.output
+
 
 # Wait for all evals and agent to finish - print result
 async def main():

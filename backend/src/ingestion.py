@@ -27,4 +27,3 @@ if __name__ == "__main__":
     table = vector_db[TABLE_NAME]
     ingest_paragraphs(table)
     print(vector_db, table)
-

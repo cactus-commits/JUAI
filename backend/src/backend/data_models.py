@@ -70,4 +70,3 @@ class RagResponse(BaseModel):
         if not re.fullmatch(r"\d+[a-z]?", anchor):
             return None
         return f"{LAW_URL}#K12P{anchor}"
-

@@ -18,7 +18,7 @@ RATE_LIMIT = os.getenv("RATE_LIMIT", "20/minute")
 # Setup fastapi
 app = FastAPI()
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler) 
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 # Initialize Logfire (reads from .env)

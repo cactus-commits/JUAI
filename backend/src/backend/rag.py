@@ -59,6 +59,7 @@ rag_agent = Agent(
 
 # Tool for paragaph search
 
+
 # from pydantic doumentation
 # https://pydantic.dev/docs/ai/tools-toolsets/tools/
 @rag_agent.tool_plain
