@@ -4,6 +4,7 @@ from pydantic_evals.evaluators import Evaluator, EvaluatorContext
 
 from backend.data_models import RagResponse
 
+
 # dataclass model evaluator - in or out of scope
 @dataclass
 class CorrectParagraph(Evaluator[str, RagResponse, dict]):
