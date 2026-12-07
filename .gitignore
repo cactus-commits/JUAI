@@ -233,3 +233,7 @@ CLAUDE.md
 alex_notes
 
 backend/src/scrape/data/lancedb/
+
+**/.terraform/
+*.tfstate
+*.tfstate.*

@@ -475,7 +475,7 @@ uv run ingestion.py # behövs för att få in data i lancedb
 
 --- 
 
-### 07/12 - Uppdatera llm judge, evals och cases
+### 07/12 - Uppdatera llm judge, evals och cases, CI setup + workflow
 
 #### Medverkande: Lisa, Miranda och Rickard
 
@@ -486,7 +486,32 @@ uv run ingestion.py # behövs för att få in data i lancedb
     - testat med prompt v.4 på evals och i logfire
     - uppdaterade default prompten till v 4
 
+##### CI - workflow 
+    - Installera ruff
+    - Fixat pyproject.toml i root och lagt till  .pre-commit-config.yaml
+    - Satt upp workflow/ci.yaml 
+    - Testat lint -> evals_tests -> docker-test 
+    - mergat 
+
+##### Azure
+    - skapat infra folder
+    - lagt till credentials
+    - lagt till secrets i github
+
 #### Information: - vilken fil du jobbat i - var finns ytterligare information - ex mapp/fil
 - backend/src/backend/llm_judge.py / evals.py / cases.py / rag.py 
 
 #### Todo: (om det är något särskilt som ska göras härnäst. Antingen att ta vid/granska eller göra för att vara up to date)
+
+1. Protect branch: 
+- Settings → Branches (eller Rules) → skydda main och kräv att CI går igenom.
+
+2. Kör: 
+
+```bash 
+uv sync --all-packages
+```
+---
+
+3. Från github behöver vi dessa credentials. Skicka dem gärna i chatten så vi kan lägga in dem.
+![](image.png)
