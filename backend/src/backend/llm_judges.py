@@ -4,6 +4,7 @@ from backend.model import nvidia_model
 
 model = nvidia_model()
 
+# Judge to check languange - only swedish accepted
 language_judge = LLMJudge(
     rubric=("Look only at the 'answer' field. PASS if it is written in Swedish. FAIL if it is written in English or another language."),
     model=model,
@@ -11,6 +12,7 @@ language_judge = LLMJudge(
     assertion={"evaluation_name": "language_swe", "include_reason": True},
 )
 
+# Judge to check out of scope questions - how to respond
 juai_judge = LLMJudge(
     rubric=(
         "The user's question is OUTSIDE chapter 12 of the Swedish Income Tax Act "

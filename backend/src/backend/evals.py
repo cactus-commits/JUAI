@@ -13,10 +13,11 @@ from backend.rag import rag_agent
 logfire.configure()
 logfire.instrument_pydantic_ai()
 
+# What judges and evals to run on all cases
 dataset = Dataset(
     name="juai_rules",
     cases=cases,
-    evaluators=[  # gäller ALLA cases
+    evaluators=[
         CorrectParagraph(),
         MaxModelRequests(5),
         MaxDuration(60),
@@ -25,11 +26,13 @@ dataset = Dataset(
 )
 
 
+# Run agent for evaluation
 async def run_agent(prompt: str) -> RagResponse:
     result = await rag_agent.run(prompt)
     return result.output
 
 
+# Wait for all evals and agent to finish - print result
 async def main():
     report = await dataset.evaluate(run_agent, max_concurrency=2)
     report.print(include_input=True, include_output=True)
