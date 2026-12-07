@@ -55,8 +55,7 @@ jobs:
               if: always()
               run: cat uvicorn.log
 
-            - name: Run evals tests
-              working-directory: tests
+            - name: Run evals 
               run: uv run evals.py
 
     docker-test:
