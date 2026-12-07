@@ -1,4 +1,5 @@
 import re
+from typing import Literal
 
 from dotenv import load_dotenv
 from lancedb.embeddings import get_registry
@@ -23,9 +24,22 @@ class Paragraph(LanceModel):
     embedding: Vector(embedding_model.ndims()) = embedding_model.VectorField()  # type: ignore
 
 
+# Max earlier messages sent with a question (3 questions and 3 answers)
+MAX_HISTORY = 6
+
+
+# One earlier message in the chat, as text only
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    # Max length so a client can't send huge texts as history
+    content: str = Field(max_length=2000)
+
+
 # BaseModel class for prompt
 class Prompt(BaseModel):
     prompt: str = Field(description="prompt from user. If the prompt is empty consider it as missing.")
+    # Earlier questions and answers, oldest first. Optional, so old clients still work
+    history: list[ChatMessage] = Field(default_factory=list, max_length=MAX_HISTORY)
 
 
 # Response from RAG

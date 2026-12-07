@@ -541,5 +541,22 @@ uv sync --all-packages
 - Lagt till mellanslag som saknades i `DEFAULT_SYSTEM_PROMPT`
 - Nytt skript, `run_prompt_tests.py`, som kör alla 14 frågor på en gång och sparar svaren i `docs/` så att vi enkelt kan jämföra prompt versioner med varandra
 
+
+---
+
+### 7/12 - Historik i chatten (#74)
+
+#### Medverkande: Alex
+
+#### Beskrivning:
+- Nu minns boten de tre senaste frågorna och svaren, så följdfrågor som "Hur räknas det ut?" funkar
+- Historiken sparas i frontend. Då behöver backend inte spara något, och det funkar även om Azure startar om containern
+- `POST /JUAI/ask` tar emot ett nytt fält, `history`, med roll och text. Det är valfritt, så anrop med bara `prompt` funkar som förut
+- Backend gör om historiken till pydantic-ais meddelanden och skickar dem till agenten med `message_history`. Systemprompten från Logfire följer med varje gång, även med historik
+- Högst 6 meddelanden och 2000 tecken per text, och rollen får bara vara `user` eller `assistant`. Annars svarar backend 422, så ingen kan skicka in en egen systemprompt eller jättelånga texter
+- Frågor som fick fel eller stoppades av gränsen skickas inte med, de har ju inget svar. Källraden skickas inte heller
+- Testat: följdfråga med och utan historik, töm chatten, fråga utanför 12 kap. efter en vanlig fråga och gränsen på 5 frågor. Ruff är grön. Evals påverkas inte, de kör agenten direkt utan historik
+
+
 #### Todo:
-- Historik i chatten (#74)
+- Evals: "arbetsresor" anger 2 § som källa i stället för 26 §. `evals.py` stoppar inte CI när en kontroll fallerar, så det syns bara i tabellen
