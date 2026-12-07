@@ -21,12 +21,14 @@ def chunk_chapter(md: str, chapter: str = "12 kap.") -> list[dict]:
             if "Träder i kraft" in text:
                 chunk_id += "_ny"
 
-            chunks.append({
-                "chunk_id": chunk_id,
-                "paragraph_nr": paragraph_nr,
-                # Re-attach the leading "**" lost during split and prepend chapter + heading
-                "content": f"{chapter} {title}\n**{text.strip()}",
-            })
+            chunks.append(
+                {
+                    "chunk_id": chunk_id,
+                    "paragraph_nr": paragraph_nr,
+                    # Re-attach the leading "**" lost during split and prepend chapter + heading
+                    "content": f"{chapter} {title}\n**{text.strip()}",
+                }
+            )
 
         # Remember the last heading, it belongs to the next paragraph
         if len(parts) > 1:

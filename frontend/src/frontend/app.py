@@ -1,5 +1,6 @@
 import os
 import time
+
 import requests
 import streamlit as st
 from dotenv import load_dotenv
@@ -17,10 +18,7 @@ ERROR_MESSAGES = {
     503: "Språkmodellen svarar inte just nu, försök igen.",
 }
 DEFAULT_ERROR = "Något gick fel, försök igen."
-DISCLAIMER = (
-    "Inte skatterådgivning, och inte från Skatteverket. "
-    "Svaren kan bli fel, så kolla med Skatteverket innan du deklarerar."
-)
+DISCLAIMER = "Inte skatterådgivning, och inte från Skatteverket. Svaren kan bli fel, så kolla med Skatteverket innan du deklarerar."
 
 EXAMPLE_QUESTIONS = [
     "Får jag dra av resor till jobbet?",
@@ -29,6 +27,8 @@ EXAMPLE_QUESTIONS = [
 ]
 
 # Create empty list for chat-history.
+
+
 def init_session_states():
     if "messages" not in st.session_state:
         st.session_state.messages = []
@@ -42,28 +42,38 @@ def init_session_states():
     if "pending_question" not in st.session_state:
         st.session_state.pending_question = None
 
+
 # Shows one message, with the source as a smaller line under the answer.
+
+
 def show_message(message):
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         if message.get("source"):
             st.caption(f"Källa: {message['source']}")
 
+
 # Creates all previous messages and answers as chat bubbles.
 # Necessary because streamlit reruns the whole script.
+
+
 def display_chat_messages():
     for message in st.session_state.messages:
         show_message(message)
 
+
 # True if the user has sent SESSION_LIMIT questions in the last minute.
+
+
 def session_limit_reached():
     now = time.time()
-    st.session_state.question_times = [
-        t for t in st.session_state.question_times if now - t < 60
-    ]
+    st.session_state.question_times = [t for t in st.session_state.question_times if now - t < 60]
     return len(st.session_state.question_times) >= SESSION_LIMIT
 
+
 # Sends the question to the backend. Returns (data, None) or (None, error message).
+
+
 def ask_backend(prompt):
     try:
         # Send question in same format as Prompt in data_models.py.
@@ -74,7 +84,10 @@ def ask_backend(prompt):
         return None, ERROR_MESSAGES.get(response.status_code, DEFAULT_ERROR)
     return response.json(), None
 
+
 # Builds the source line from the answer, or None if the answer has no paragraph.
+
+
 def build_source(data):
     if not data.get("paragraph_nr"):
         return None
@@ -86,22 +99,34 @@ def build_source(data):
         source = f"[{source}]({data['url']})"
     return source
 
+
 # Callbacks run before the script reruns, so the buttons are already hidden on that run.
+
+
 def ask_example(question):
     st.session_state.pending_question = question
 
+
 # Empties the chat. question_times is kept, otherwise clearing would bypass the limit.
+
+
 def clear_chat():
     st.session_state.messages = []
 
+
 # Three example questions in a row, only before the first question.
+
+
 def example_buttons():
     columns = st.columns(3)
-    for column, question in zip(columns, EXAMPLE_QUESTIONS):
+    for column, question in zip(columns, EXAMPLE_QUESTIONS, strict=False):
         with column:
             st.button(question, on_click=ask_example, args=(question,), width="stretch")
 
+
 # Sends the question to the backend and displays the question and the answer.
+
+
 def answer_question(prompt):
     # Displays the question and stores in history.
     show_message({"role": "user", "content": prompt})
@@ -124,22 +149,21 @@ def answer_question(prompt):
     show_message(message)
     st.session_state.messages.append(message)
 
+
 def header():
     st.title("Kan jag dra av det här?")
-    st.markdown(
-        "Fråga om resor till jobbet, arbetsrum, verktyg och andra avdrag i tjänsten. "
-        "Svaren bygger på 12 kap. inkomstskattelagen."
-    )
+    st.markdown("Fråga om resor till jobbet, arbetsrum, verktyg och andra avdrag i tjänsten. Svaren bygger på 12 kap. inkomstskattelagen.")
+
 
 INTRO_PARTS = [
-    "**Det här kan jag:** svara på frågor om avdrag i inkomstslaget tjänst, "
-    "alltså för dig som är anställd, och visa vilken paragraf svaret bygger på.",
-    "**Det här kan jag inte:** sånt som inte står i 12 kap. (t.ex. ränteavdrag, "
-    "ROT/RUT eller avdrag i ett företag), räkna på din deklaration eller ge personliga råd.",
+    "**Det här kan jag:** svara på frågor om avdrag i inkomstslaget tjänst, alltså för dig som är anställd, och visa vilken paragraf svaret bygger på.",
+    "**Det här kan jag inte:** sånt som inte står i 12 kap. (t.ex. ränteavdrag, ROT/RUT eller avdrag i ett företag), räkna på din deklaration eller ge personliga råd.",
     "Ställ en fråga i taget, jag minns tyvärr inte den förra frågan.",
 ]
 
 # Yields the intro word by word, with a short pause between the parts.
+
+
 def intro_stream():
     for i, part in enumerate(INTRO_PARTS):
         if i > 0:
@@ -149,8 +173,11 @@ def intro_stream():
             yield word + " "
             time.sleep(0.03)
 
+
 # Chat bubble about what the bot can and cannot do.
 # Animated only on first page load, Streamlit reruns the script on every question.
+
+
 def intro_message():
     with st.chat_message("assistant"):
         if st.session_state.intro_shown:
@@ -158,6 +185,7 @@ def intro_message():
         else:
             st.write_stream(intro_stream())
             st.session_state.intro_shown = True
+
 
 def layout():
     # Must be the first Streamlit call, sets the browser tab title and icon.
@@ -184,6 +212,7 @@ def layout():
 
     if st.session_state.messages:
         clear_slot.button("Töm chatten", icon=":material/delete:", type="tertiary", on_click=clear_chat)
+
 
 # Runs when app starts with streamlit run.
 # History must exist before layout() tries to display it.

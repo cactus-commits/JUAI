@@ -1,9 +1,9 @@
-import lancedb
 from pathlib import Path
-from backend.constants import VECTOR_DB_PATH, DATA_PATH
+
+import lancedb
+from backend.constants import DATA_PATH, VECTOR_DB_PATH
 from backend.data_models import Paragraph
 from backend.parsing import chunk_chapter
-import time
 
 TABLE_NAME = "paragraphs"
 
@@ -46,9 +46,6 @@ if __name__ == "__main__":
     table = vector_db[TABLE_NAME]
     ingest_paragraphs(table)
     print(vector_db, table)
-
-
-
 
     # vector_db = setup_vector_db(VECTOR_DB_PATH)
     # table = vector_db[TABLE_NAME]

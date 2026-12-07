@@ -1,12 +1,14 @@
 # Rag agent
 import os
-from backend.model import nvidia_model
-from pydantic_ai import Agent
-from pydantic_ai_harness import ManagedPrompt
-from backend.data_models import RagResponse
-from backend.constants import VECTOR_DB_PATH
+
 import lancedb
+from pydantic_ai import Agent
 from pydantic_ai.settings import ModelSettings
+from pydantic_ai_harness import ManagedPrompt
+
+from backend.constants import VECTOR_DB_PATH
+from backend.data_models import RagResponse
+from backend.model import nvidia_model
 
 # Connect to lancedb with VECTOR_DB_PATH
 vector_db = lancedb.connect(uri=VECTOR_DB_PATH)
@@ -31,7 +33,7 @@ DEFAULT_SYSTEM_PROMPT = (
     "Håll svaret kort och tydligt, kom direkt till saken och använd högst 6 meningar. "
     "Citera lagtexten ordagrant endast när exakt ordalydelse är viktig, annars återge innehållet med egna ord. "
     "Återge belopp, procentsatser och enheter exakt som i lagtexten, räkna aldrig om dem. "
-    "Svara på svenska. " 
+    "Svara på svenska. "
     "Använd alltid verktyget paragraph_search innan du svarar."
 )
 
@@ -49,10 +51,10 @@ system_prompt = ManagedPrompt(
 # Setup the Rag Agent
 rag_agent = Agent(
     model=model,
-    model_settings=ModelSettings(timeout=30, temperature=0), 
+    model_settings=ModelSettings(timeout=30, temperature=0),
     retries=3,
     capabilities=[system_prompt],
-    output_type=RagResponse  # RagResponse BaseModel is used for structured output
+    output_type=RagResponse,  # RagResponse BaseModel is used for structured output
 )
 
 # Tool for paragaph search
@@ -73,10 +75,7 @@ def paragraph_search(query: str) -> str:
     if not results:
         return "Inga relevanta paragrafer hittades."
 
-    text = "\n\n".join(
-        f"Paragraf: {r['paragraph_nr']}\nInnehåll: {r['content']}"
-        for r in results
-    )
+    text = "\n\n".join(f"Paragraf: {r['paragraph_nr']}\nInnehåll: {r['content']}" for r in results)
 
     # 2 § holds the amount limits (15 000 kr for commuting, 5 000 kr for other
     # expenses) that apply to many other paragraphs, so always include it.
@@ -84,9 +83,6 @@ def paragraph_search(query: str) -> str:
     if not any(r["chunk_id"] == "il_12_2" for r in results):
         limits = table.search().where("chunk_id = 'il_12_2'").limit(1).to_list()
         if limits:
-            text += (
-                "\n\nBakgrund (beloppsgränser som gäller flera paragrafer):\n"
-                f"Paragraf: 2\nInnehåll: {limits[0]['content']}"
-            )
+            text += f"\n\nBakgrund (beloppsgränser som gäller flera paragrafer):\nParagraf: 2\nInnehåll: {limits[0]['content']}"
 
     return text

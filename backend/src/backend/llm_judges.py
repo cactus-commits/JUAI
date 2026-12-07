@@ -1,14 +1,11 @@
-from backend.model import nvidia_model
 from pydantic_evals.evaluators import LLMJudge
+
+from backend.model import nvidia_model
 
 model = nvidia_model()
 
 language_judge = LLMJudge(
-    rubric=(
-        "Look only at the 'answer' field. "
-        "PASS if it is written in Swedish. "
-        "FAIL if it is written in English or another language."
-    ),
+    rubric=("Look only at the 'answer' field. PASS if it is written in Swedish. FAIL if it is written in English or another language."),
     model=model,
     include_input=True,
     assertion={"evaluation_name": "language_swe", "include_reason": True},

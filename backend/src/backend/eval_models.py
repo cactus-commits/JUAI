@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 
-from backend.data_models import RagResponse
 from pydantic_evals.evaluators import Evaluator, EvaluatorContext
+
+from backend.data_models import RagResponse
 
 
 @dataclass
