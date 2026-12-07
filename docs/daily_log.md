@@ -511,17 +511,20 @@ uv run ingestion.py # behövs för att få in data i lancedb
 
 #### Todo: (om det är något särskilt som ska göras härnäst. Antingen att ta vid/granska eller göra för att vara up to date)
 
+0. Inför cd.yaml:
+- Container App-miljön är "express": juai-api får INTE ha managed identity. Registret loggar in med Secrets (admin user). Guidens steg 1–2 för backend gäller inte
+- juai-api är omskapad med terraform apply -replace, så kör inte terraform apply igen utan att stämma av
+- I cd.yaml: containerAppName: juai-api, resourceGroup: rg-juai (lärarens har ragbit-namn)
+- Frontend hämtar själv nya images från ACR (DOCKER_ENABLE_CI), web appen använder managed identity + AcrPull
+
 1. Protect branch: 
 - Settings → Branches (eller Rules) → skydda main och kräv att CI går igenom.
 
-2. Kör: 
+2. Efter pull, nya dev-beroenden (ruff, pre-commit):
 
-```bash 
+```bash
 uv sync --all-packages
 ```
----
+3. Klart i Azure för CD: federated credential (id-juai-github, main), Contributor på rg-juai, alla CD-secrets i GitHub
 
-3. Från github behöver vi dessa credentials. Skicka dem gärna i chatten så vi kan lägga in dem.
-![](images/todo_azure.png)
-
-4. Kom på ett coolt namn till projektet och en one liner!!! 
+4. Kom på ett coolt namn till projektet och en one liner!!!
