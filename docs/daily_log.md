@@ -474,3 +474,19 @@ uv run ingestion.py # behövs för att få in data i lancedb
 - Fortsätta testa och utveckla llm-judges och prompt för ännu bättre/roligare resultat
 
 --- 
+
+### 07/12 - Uppdatera llm judge, evals och cases
+
+#### Medverkande: Lisa, Miranda och Rickard
+
+#### Beskrivning: 
+##### LLM judge:
+    - tog bort tone_judge (bestämde att vi vill att den ska svara trevligt)
+    - uppdaterade llm_judge, evals och cases
+    - testat med prompt v.4 på evals och i logfire
+    - uppdaterade default prompten till v 4
+
+#### Information: - vilken fil du jobbat i - var finns ytterligare information - ex mapp/fil
+- backend/src/backend/llm_judge.py / evals.py / cases.py / rag.py 
+
+#### Todo: (om det är något särskilt som ska göras härnäst. Antingen att ta vid/granska eller göra för att vara up to date)

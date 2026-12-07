@@ -6,7 +6,7 @@ from backend.cases import cases
 from backend.data_models import RagResponse
 from backend.model import nvidia_model
 from backend.rag import rag_agent
-from backend.llm_judges import language_judge, tone_judge
+from backend.llm_judges import language_judge
 
 from pydantic_evals import Dataset
 from pydantic_evals.evaluators import MaxDuration, MaxModelRequests
@@ -20,9 +20,8 @@ dataset = Dataset(
     evaluators=[  # gäller ALLA cases
         CorrectParagraph(),
         MaxModelRequests(5),
-        MaxDuration(30),
+        MaxDuration(60),
         language_judge,
-        tone_judge,
     ],
 )
 
