@@ -538,6 +538,7 @@ uv sync --all-packages
 #### Beskrivning:
 - Lagt in en ruleset på main: merge kräver PR, en granskning och att `lint`, `evals-tests` och `docker-test` är gröna
 - Testat prompt v4 och v2 med samma 14 frågor. Båda fick 11 rätt, 2 delvis och 1 fel, men på olika frågor. Om vi gör ännu en promptversion får vi lägga in att belopp per km får inte skrivas om till mil, 5 000 kr-gränsen i 2 § för övriga utgifter, och kolla 8 § när frågan gäller var tjänstestället är.
+    - Om "per mil": jag fick 2 kr 50 öre per mil på en fråga om transport, men rätt (per km) när jag testade fyra gånger till. Felet är alltså inte borta, det händer bara ibland. Modellen väljer ett ord i taget, och "kronor per mil" är vanligt på svenska, så ibland vinner "mil" fast det står kilometer i lagen. Det blir tio gånger fel belopp. Förslag: en konkret mening i nästa prompt ("byt aldrig kilometer mot mil") och ett case i evals som ger FAIL om svaret innehåller "per mil"
 - Lagt till mellanslag som saknades i `DEFAULT_SYSTEM_PROMPT`
 - Nytt skript, `run_prompt_tests.py`, som kör alla 14 frågor på en gång och sparar svaren i `docs/` så att vi enkelt kan jämföra prompt versioner med varandra
 
@@ -556,7 +557,3 @@ uv sync --all-packages
 - Högst 6 meddelanden och 2000 tecken per text, och rollen får bara vara `user` eller `assistant`. Annars svarar backend 422, så ingen kan skicka in en egen systemprompt eller jättelånga texter
 - Frågor som fick fel eller stoppades av gränsen skickas inte med, de har ju inget svar. Källraden skickas inte heller
 - Testat: följdfråga med och utan historik, töm chatten, fråga utanför 12 kap. efter en vanlig fråga och gränsen på 5 frågor. Ruff är grön. Evals påverkas inte, de kör agenten direkt utan historik
-
-
-#### Todo:
-- Evals: "arbetsresor" anger 2 § som källa i stället för 26 §. `evals.py` stoppar inte CI när en kontroll fallerar, så det syns bara i tabellen
