@@ -237,3 +237,7 @@ backend/src/scrape/data/lancedb/
 **/.terraform/
 *.tfstate
 *.tfstate.*
+
+# Ignorera cd.yaml så länge
+*cd.yaml
+.github/workflows/cd.yaml

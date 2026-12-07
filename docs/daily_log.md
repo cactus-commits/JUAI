@@ -475,7 +475,7 @@ uv run ingestion.py # behövs för att få in data i lancedb
 
 --- 
 
-### 07/12 - Uppdatera llm judge, evals och cases, CI setup + workflow
+### 07/12 - Uppdatera llm judge, evals och cases, CI setup + workflow, CD (i .gitignore just nu), README, städad
 
 #### Medverkande: Lisa, Miranda och Rickard
 
@@ -498,6 +498,14 @@ uv run ingestion.py # behövs för att få in data i lancedb
     - lagt till credentials
     - lagt till secrets i github
 
+#### CD
+    - skapat cd.yaml men ignorerat den tills vi kan göra klart i github
+
+#### README och städat
+    - Uppdaterat readme.md - behöver ännu läggas till och ändras (namn och oneliner iaf)
+    - städat bort tester och utkommenterade rader som vi ej använder
+    - lagt till kommentarer i koden, och ändrat till engelska på vissa 
+
 #### Information: - vilken fil du jobbat i - var finns ytterligare information - ex mapp/fil
 - backend/src/backend/llm_judge.py / evals.py / cases.py / rag.py 
 
@@ -514,4 +522,6 @@ uv sync --all-packages
 ---
 
 3. Från github behöver vi dessa credentials. Skicka dem gärna i chatten så vi kan lägga in dem.
-![](image.png)
+![](images/todo_azure.png)
+
+4. Kom på ett coolt namn till projektet och en one liner!!! 

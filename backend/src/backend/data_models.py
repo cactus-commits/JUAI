@@ -71,8 +71,3 @@ class RagResponse(BaseModel):
             return None
         return f"{LAW_URL}#K12P{anchor}"
 
-
-# Detta dunkar inte att ha med för modellen verkar det som - ta bort??
-#     abstained: bool = Field(
-#     description="True if the answer cannot be found in the retrieved paragraphs."
-# )

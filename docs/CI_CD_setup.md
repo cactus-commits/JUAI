@@ -177,16 +177,16 @@ image: {acr_name_here}/backend:latest
 1. Skapa identiteten
 - Sök på Managed Identities i portalen -> Create/Add new
 - Subscription: samma som Terraform använde.
-- Resource group: välj rg-ragbit.
+- Resource group: välj rg-juai.
 - Region: Sweden Central (eller den som går)
-- Name: till exempel id-ragbit-github.
+- Name: till exempel id-juai-github.
 - Review + create → Create.
 
 2. Roll - Contributor 
-- Resource groups → rg-ragbit → Access control (IAM).
+- Resource groups → rg-juai → Access control (IAM).
 - Add → Add role assignment.
 - Privileged administrator roles → Contributor → Next.
-- Managed identity → Select members → välj id-ragbit-github → Select.
+- Managed identity → Select members → välj id-juai-github → Select.
 - Review + assign.
 
 3. koppla identity till github
@@ -207,9 +207,9 @@ ACR = Azure Container Registry
 | `REGISTRY_URL` | `<acrnamn>.azurecr.io` | Ditt ACR → **Access keys** → **Login server** |
 | `REGISTRY_USERNAME` | `<acrnamn>` | Ditt ACR → **Access keys** → **Username** |
 | `REGISTRY_PASSWORD` | Lösenordet från Access keys | Ditt ACR → **Access keys** → **password** |
-| `AZURE_CLIENT_ID` | Identitetens Client ID | **Managed Identities** → `id-ragbit-github` → **Overview** → **Client ID** |
+| `AZURE_CLIENT_ID` | Identitetens Client ID | **Managed Identities** → `id-juai-github` → **Overview** → **Client ID** |
 | `AZURE_TENANT_ID` | Tenant ID | Azure Portal → **Microsoft Entra ID** → **Overview** → **Tenant ID** |
-| `AZURE_SUBSCRIPTION_ID` | Subscription ID | **Managed Identities** → `id-ragbit-github` → **Overview** → **Subscription ID** |
+| `AZURE_SUBSCRIPTION_ID` | Subscription ID | **Managed Identities** → `id-juai-github` → **Overview** → **Subscription ID** |
 
 ## Kör CD första gången 
 - Skapa cd.yaml - https://github.com/AIgineerAB/AI_ops/blob/main/14_ci_cd/.github/workflows/cd.yaml
@@ -224,16 +224,16 @@ git push -u origin {din_cd_branch}
 - PR → vänta på grön CI → Merge → CD körs. Kontrollera att `backend` och `frontend` finns under ACR → Repositories.
 
 
-## Azure Portal: backend (`ragbit-api`)
+## Azure Portal: backend (`juai-api`)
  
 1. slå på identity 
-Sök **Container Apps** → `ragbit-api` → vänstermenyn **Settings** (eller **Security**) → **Identity** → **System assigned** → **On** → **Save** → **Yes**
+Sök **Container Apps** → `juai-api` → vänstermenyn **Settings** (eller **Security**) → **Identity** → **System assigned** → **On** → **Save** → **Yes**
  
 2. Ge AcrPull
-Sök **Container registries** → ditt ACR → **Access control (IAM)** → **Add** → **Add role assignment** → **AcrPull** → **Next** → **Managed identity** → **Select members** → Container App → `ragbit-api` → **Select** → **Review + assign**
+Sök **Container registries** → ditt ACR → **Access control (IAM)** → **Add** → **Add role assignment** → **AcrPull** → **Next** → **Managed identity** → **Select members** → Container App → `juai-api` → **Select** → **Review + assign**
  
 3. Image och miljövariabler
-**Container Apps** → `ragbit-api` → **Application** → **Containers** (eller **Revisions and replicas**) → **Edit and deploy** → klicka på containern `api`
+**Container Apps** → `juai-api` → **Application** → **Containers** (eller **Revisions and replicas**) → **Edit and deploy** → klicka på containern `api`
 - Fliken för image: Registry = ditt ACR, Image = `backend`, Authentication = **Managed identity** (om valet visas)
 - **Environment variables** → **Add**, källa **Manual entry**:
   - `NVIDIA_API_KEY` (använd `NVIDIA_API` om koden läser det namnet)
@@ -242,14 +242,14 @@ Sök **Container registries** → ditt ACR → **Access control (IAM)** → **Ad
 - **Save** → **Create**
  
 4. Ingress och adress
-**Container Apps** → `ragbit-api` → **Networking** (eller **Settings**) → **Ingress** → Enabled, trafik från överallt, **Target port** `8000` → **Save**
+**Container Apps** → `juai-api` → **Networking** (eller **Settings**) → **Ingress** → Enabled, trafik från överallt, **Target port** `8000` → **Save**
 Sedan **Overview** → kopiera **Application Url**. Testa `<adressen>/docs`.
 
 
-## Azure Portal: frontend (`ragbit-webapp-...`)
+## Azure Portal: frontend (`juai-webapp-...`)
  
 1. Kontrollera identity
-Sök **App Services** → `ragbit-webapp-...` → **Settings** → **Identity** → **System assigned** ska vara **On**
+Sök **App Services** → `juai-webapp-...` → **Settings** → **Identity** → **System assigned** ska vara **On**
  
 2. Ge AcrPull
 **Container registries** → ditt ACR → **Access control (IAM)** → **Add** → **Add role assignment** → **AcrPull** → **Next** → **Managed identity** → **Select members** → App Service → webbappen → **Select** → **Review + assign**
@@ -281,3 +281,4 @@ git push -u origin test-cd
 
 PR → grön CI → Merge → grön CD → ladda om webbappen (kan ta några minuter).
 
+[Back to README ->](../README.md)

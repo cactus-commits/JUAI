@@ -4,10 +4,12 @@ from backend.llm_judges import juai_judge
 
 cases = [
     Case(
+        # case to check in scope question from user
         name="arbetsresor",
         inputs="Hur mycket får jag dra av för resor till jobbet?",
         metadata={"expected_paragraph": "26", "category": "in_scope"},
     ),
+    # Test diffrent out of scope questions from user
     Case(
         name="utanför_scope_moms",
         inputs="Vad är momsen på livsmedel?",
