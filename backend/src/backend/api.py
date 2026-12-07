@@ -1,14 +1,15 @@
 import os
-from fastapi import FastAPI, HTTPException, Request
-# import ragagent
-from backend.data_models import Prompt
+
 import logfire
-from backend.rag import rag_agent
+from fastapi import FastAPI, HTTPException, Request
 from pydantic_ai.exceptions import ModelAPIError, UnexpectedModelBehavior
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
+# import ragagent
+from backend.data_models import Prompt
+from backend.rag import rag_agent
 
 # https://slowapi.readthedocs.io/
 limiter = Limiter(key_func=get_remote_address)
@@ -41,9 +42,10 @@ async def rag_documentation(query: Prompt, request: Request):
     # UnexpectedModelBehavior: e.g. the output could not be parsed after all retries
     try:
         result = await rag_agent.run(query.prompt)
-    except (ModelAPIError, UnexpectedModelBehavior):
+    except (ModelAPIError, UnexpectedModelBehavior) as err:
         raise HTTPException(
             status_code=503,
-            detail="Tjänsten svarar inte, försök igen")
+            detail="Tjänsten svarar inte, försök igen",
+        ) from err
 
     return result.output

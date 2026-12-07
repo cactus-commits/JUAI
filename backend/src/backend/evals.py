@@ -1,15 +1,14 @@
 import asyncio
+
 import logfire
-
-from backend.eval_models import CorrectParagraph
-from backend.cases import cases
-from backend.data_models import RagResponse
-from backend.model import nvidia_model
-from backend.rag import rag_agent
-from backend.llm_judges import language_judge
-
 from pydantic_evals import Dataset
 from pydantic_evals.evaluators import MaxDuration, MaxModelRequests
+
+from backend.cases import cases
+from backend.data_models import RagResponse
+from backend.eval_models import CorrectParagraph
+from backend.llm_judges import language_judge
+from backend.rag import rag_agent
 
 logfire.configure()
 logfire.instrument_pydantic_ai()
