@@ -509,23 +509,6 @@ uv run ingestion.py # behövs för att få in data i lancedb
 #### Information: - vilken fil du jobbat i - var finns ytterligare information - ex mapp/fil
 - backend/src/backend/llm_judge.py / evals.py / cases.py / rag.py 
 
-### 7/12 - Branch protection på main
-
-#### Medverkande: Alex
-
-#### Beskrivning:
-- Lagt in en ruleset på main: merge kräver PR, en granskning och att `lint`, `evals-tests` och `docker-test` är gröna
-- Alla tre checks har GitHub Actions som source, så det är bara våra workflows som kan göra dem gröna
-- Kollat att alla secrets för CI och CD ligger inne
-
-#### Information:
-- GitHub → Settings → Rules → Rulesets
-- Jobbnamnen kommer från `.github/workflows/ci.yaml`. Byter ett jobb namn där måste det ändras i rulesetet också, annars går ingen PR att merga
-
-#### Todo:
-- Testa prompt v4 mot de 14 frågorna i `prompt_tests.md` och jämföra med v2
-- Historik i chatten (#74)
-
 #### Todo: (om det är något särskilt som ska göras härnäst. Antingen att ta vid/granska eller göra för att vara up to date)
 
 0. Inför cd.yaml:
@@ -545,3 +528,18 @@ uv sync --all-packages
 3. Klart i Azure för CD: federated credential (id-juai-github, main), Contributor på rg-juai, alla CD-secrets i GitHub
 
 4. Kom på ett coolt namn till projektet och en one liner!!!
+
+---
+
+### 7/12 - Branch protection och prompttest av v4
+
+#### Medverkande: Alex
+
+#### Beskrivning:
+- Lagt in en ruleset på main: merge kräver PR, en granskning och att `lint`, `evals-tests` och `docker-test` är gröna
+- Testat prompt v4 och v2 med samma 14 frågor. Båda fick 11 rätt, 2 delvis och 1 fel, men på olika frågor. Om vi gör ännu en promptversion får vi lägga in att belopp per km får inte skrivas om till mil, 5 000 kr-gränsen i 2 § för övriga utgifter, och kolla 8 § när frågan gäller var tjänstestället är.
+- Lagt till mellanslag som saknades i `DEFAULT_SYSTEM_PROMPT`
+- Nytt skript, `run_prompt_tests.py`, som kör alla 14 frågor på en gång och sparar svaren i `docs/` så att vi enkelt kan jämföra prompt versioner med varandra
+
+#### Todo:
+- Historik i chatten (#74)
