@@ -56,6 +56,7 @@ jobs:
               run: cat uvicorn.log
 
             - name: Run evals 
+              working-directory: backend/src/backend
               run: uv run evals.py
 
     docker-test:
