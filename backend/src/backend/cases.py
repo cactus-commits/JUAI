@@ -1,6 +1,6 @@
 from pydantic_evals import Case
 
-from backend.llm_judges import juai_judge
+from backend.llm_judges import juai_judge, metric_judge
 
 cases = [
     Case(
@@ -8,6 +8,7 @@ cases = [
         name="arbetsresor",
         inputs="Får jag dra av för resor till jobbet?",
         metadata={"expected_paragraph": "26", "category": "in_scope"},
+        evaluators=[metric_judge],
     ),
     # Test diffrent out of scope questions from user
     Case(
