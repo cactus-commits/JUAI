@@ -1,5 +1,6 @@
 import os
 import time
+from itertools import pairwise
 
 import requests
 import streamlit as st
@@ -18,6 +19,9 @@ ERROR_MESSAGES = {
     503: "Språkmodellen svarar inte just nu, försök igen.",
 }
 DEFAULT_ERROR = "Något gick fel, försök igen."
+# Same limits as Prompt and ChatMessage in data_models.py (3 questions and 3 answers).
+MAX_HISTORY = 6
+MAX_CONTENT = 2000
 DISCLAIMER = "Inte skatterådgivning, och inte från Skatteverket. Svaren kan bli fel, så kolla med Skatteverket innan du deklarerar."
 
 EXAMPLE_QUESTIONS = [
@@ -74,15 +78,28 @@ def session_limit_reached():
 # Sends the question to the backend. Returns (data, None) or (None, error message).
 
 
-def ask_backend(prompt):
+def ask_backend(prompt, history):
     try:
         # Send question in same format as Prompt in data_models.py.
-        response = requests.post(ASK_URL, json={"prompt": prompt}, timeout=60)
+        response = requests.post(ASK_URL, json={"prompt": prompt, "history": history}, timeout=60)
     except (requests.ConnectionError, requests.Timeout):
         return None, "Tjänsten går inte att nå just nu, försök igen om en stund."
     if response.status_code != 200:
         return None, ERROR_MESSAGES.get(response.status_code, DEFAULT_ERROR)
     return response.json(), None
+
+
+# Earlier questions that got an answer, with the answers, as role and text only.
+# Questions without an answer (error or limit) are skipped.
+
+
+def build_history():
+    history = []
+    for message, next_message in pairwise(st.session_state.messages):
+        if message["role"] == "user" and next_message["role"] == "assistant":
+            history.append({"role": "user", "content": message["content"][:MAX_CONTENT]})
+            history.append({"role": "assistant", "content": next_message["content"][:MAX_CONTENT]})
+    return history[-MAX_HISTORY:]
 
 
 # Builds the source line from the answer, or None if the answer has no paragraph.
@@ -128,6 +145,9 @@ def example_buttons():
 
 
 def answer_question(prompt):
+    # Built before the new question is added, so it only holds earlier messages.
+    history = build_history()
+
     # Displays the question and stores in history.
     show_message({"role": "user", "content": prompt})
     st.session_state.messages.append({"role": "user", "content": prompt})
@@ -138,7 +158,7 @@ def answer_question(prompt):
     st.session_state.question_times.append(time.time())
 
     with st.spinner("Letar i lagtexten..."):
-        data, error = ask_backend(prompt)
+        data, error = ask_backend(prompt, history)
     if error:
         st.error(error)
         return
@@ -158,7 +178,7 @@ def header():
 INTRO_PARTS = [
     "**Det här kan jag:** svara på frågor om avdrag i inkomstslaget tjänst, alltså för dig som är anställd, och visa vilken paragraf svaret bygger på.",
     "**Det här kan jag inte:** sånt som inte står i 12 kap. (t.ex. ränteavdrag, ROT/RUT eller avdrag i ett företag), räkna på din deklaration eller ge personliga råd.",
-    "Ställ en fråga i taget, jag minns tyvärr inte den förra frågan.",
+    "Du kan ställa följdfrågor, jag minns de tre senaste frågorna och svaren. Vill du börja om, töm chatten.",
 ]
 
 # Yields the intro word by word, with a short pause between the parts.
