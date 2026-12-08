@@ -1,12 +1,14 @@
 import os
 import time
 from itertools import pairwise
+from pathlib import Path
 
 import requests
 import streamlit as st
 from dotenv import load_dotenv
 
 load_dotenv()
+
 
 # Backend address without path, e.g. http://backend:8000 in Docker.
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
@@ -22,7 +24,7 @@ DEFAULT_ERROR = "Något gick fel, försök igen."
 # Same limits as Prompt and ChatMessage in data_models.py (3 questions and 3 answers).
 MAX_HISTORY = 6
 MAX_CONTENT = 2000
-DISCLAIMER = "Inte skatterådgivning, och inte från Skatteverket. Svaren kan bli fel, så kolla med Skatteverket innan du deklarerar."
+DISCLAIMER = "⚠️ JUAI är ett skolprojekt och inte skatterådgivning. Svaren kan bli fel, så kolla med Skatteverket innan du deklarerar."
 
 EXAMPLE_QUESTIONS = [
     "Får jag dra av resor till jobbet?",
@@ -208,8 +210,15 @@ def intro_message():
 
 
 def layout():
-    # Must be the first Streamlit call, sets the browser tab title and icon.
-    st.set_page_config(page_title="Kan jag dra av det här?", page_icon="🤔")
+    image_path = Path(__file__).parent / "logo" / "image.png"
+
+    st.set_page_config(page_title="Kan jag dra av det här?", page_icon=str(image_path))
+
+    # Logo centered and small at the top.
+    left, mid, right = st.columns([1.5, 3, 1.5])
+    with mid:
+        st.image(str(image_path), width="stretch")
+
     header()
     intro_message()
 

@@ -1,5 +1,7 @@
-<h1 align="center">⚖️ COOL NAME</h1>
-<p align="center">Cool one liner</p>
+<p align="center">
+  <img src="frontend/src/frontend/logo/image.png" width="300",>
+</p>
+
 <p align="center"><em>Ask questions about Swedish law in plain language and get answers grounded in the actual legal text.</em></p>
 
 
@@ -39,7 +41,6 @@ through a chatbot built on Retrieval-Augmented Generation (RAG).
 - 📎 Answers with source references to specific sections
 - 🔍 Observability, prompt versioning and evaluation (LLM judge) in Logfire
 - 🚀 Automated build and deployment to Azure with CI/CD
-<!-- TODO: add/remove features (e.g. quiz, more laws) -->
 
 ### Collaborators
 |Name | Github |
