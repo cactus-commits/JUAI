@@ -557,3 +557,60 @@ uv sync --all-packages
 - Högst 6 meddelanden och 2000 tecken per text, och rollen får bara vara `user` eller `assistant`. Annars svarar backend 422, så ingen kan skicka in en egen systemprompt eller jättelånga texter
 - Frågor som fick fel eller stoppades av gränsen skickas inte med, de har ju inget svar. Källraden skickas inte heller
 - Testat: följdfråga med och utan historik, töm chatten, fråga utanför 12 kap. efter en vanlig fråga och gränsen på 5 frågor. Ruff är grön. Evals påverkas inte, de kör agenten direkt utan historik
+
+
+--- 
+
+### 8/12 - LLM judge för metric, Prompt v4 ändrad och vector DB  
+
+#### Medverkande: Lisa, Miranda, Rickard 
+
+#### Beskrivning:
+
+- **La till en metric_judge i llm_judge:**
+    - checkar att om metrics (km eller mil) finns in paragrafen ska detta inte konverteras eller ändras. 
+
+- **Prompt v4 (production)**
+    - adderade en rad om att agenten inte ska byta ut eller konvertera metric (km och mil) 
+
+- **vector_db**
+    - denna är nu pushad till repot då det krävs 
+    - *manifest och vector_db är borttaget ur .gitignore samt cd.yaml
+
+- **Evals.py**
+    - körde evals.py för att se att alla checkar gått igenom (100%)
+
+- **cases.py**
+    - Adderade den nya metric_judge på in scoop caset
+
+- **app.py**
+    - Vi la även till en mening om att agenten inte är en juridsik rådgivare. 
+    - Logo höst upp med one liner 
+
+#### Information: - vilken fil du jobbat i - var finns ytterligare information - ex mapp/fil
+
+- .gitignore 
+- llm_judges 
+- evals.py 
+- app.py 
+
+
+#### Todo: 
+
+**Ändra prompten i logfire**
+- lägg till v4 som nu är ändrad i logfire (finns i dokumentet om prompts)
+
+
+**Vector_db**
+```bash 
+-- 1. 
+git pull origin main
+
+-- 2. 
+-- detta är för att vector_db ska bli exakt likadan som hos alla andra (den commitade) 
+-- risken finns att detta ligger cashat annars på egna datorer
+
+git clean -fd backend/src/vector_db/
+git restore backend/src/vector_db/
+```
+
