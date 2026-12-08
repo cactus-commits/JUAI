@@ -99,6 +99,7 @@ Den är v2 plus två meningar: leta alltid efter beloppsgränser (2 §) och åte
 "Håll svaret kort och tydligt, kom direkt till saken och använd högst 6 meningar. "
 "Citera lagtexten ordagrant endast när exakt ordalydelse är viktig, annars återge innehållet med egna ord. "
 "Återge belopp, procentsatser och enheter exakt som i lagtexten, räkna aldrig om dem. "
+"Ändra aldrig om km till mil eller mil till km, återge längdenhet exakt enligt lagtexten"
 "Svara på svenska. "
 "Använd alltid verktyget paragraph_search innan du svarar."
 
