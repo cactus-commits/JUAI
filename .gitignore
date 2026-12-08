@@ -221,7 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-backend/src/vector_db/
+#backend/src/vector_db/
 
 # MAC
 .DS_Store
@@ -237,7 +237,3 @@ backend/src/scrape/data/lancedb/
 **/.terraform/
 *.tfstate
 *.tfstate.*
-
-# Ignorera cd.yaml så länge
-*cd.yaml
-.github/workflows/cd.yaml

@@ -11,6 +11,12 @@ language_judge = LLMJudge(
     include_input=True,
     assertion={"evaluation_name": "language_swe", "include_reason": True},
 )
+metric_judge = LLMJudge(
+    rubric=("Make sure that the metric for 'mil' and 'kilometer (km)' is correct according to the law text. Never change this metrics."),
+    model=model,
+    include_input=True,
+    assertion={"evaluation_name": "metric_check", "include_reason": True},
+)
 
 # Judge to check out of scope questions - how to respond
 juai_judge = LLMJudge(

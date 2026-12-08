@@ -7,7 +7,7 @@ from pydantic_evals.evaluators import MaxDuration, MaxModelRequests
 from backend.cases import cases
 from backend.data_models import RagResponse
 from backend.eval_models import CorrectParagraph
-from backend.llm_judges import language_judge
+from backend.llm_judges import language_judge, metric_judge
 from backend.rag import rag_agent
 
 logfire.configure()
@@ -22,6 +22,7 @@ dataset = Dataset(
         MaxModelRequests(5),
         MaxDuration(60),
         language_judge,
+        metric_judge,
     ],
 )
 
