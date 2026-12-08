@@ -614,3 +614,68 @@ git clean -fd backend/src/vector_db/
 git restore backend/src/vector_db/
 ```
 
+### Datum 8/12- CD verifierad, prompt v5 testad
+
+#### Medverkande: Rickard, Lisa och Miranda
+
+
+#### Beskrivning:
+
+- **CD körs nu på riktigt**
+    - cd.yaml är inte längre i .gitignore och kör vid varje merge till main: bygger images, pushar till ACR (juaietzjlw) och deployar backend till juai-api
+    - Verifierat: CD grön, ny tagg i ACR, ny revision av juai-api och appen svarar i Azure
+    - CD-körningarna före kl 11:37 byggdes innan manifest-filerna låg i repot, så de imagesen hade en ofullständig databas. Körningen efter #96 är den första som är hel
+- **Frontend uppdateras inte automatiskt**
+    - cd.yaml pushar frontend:latest men startar inte om web appen. DOCKER_ENABLE_CI kräver en webhook i ACR som Terraform inte skapar
+    - Tills vidare: starta om juai-webapp-etzjlw i portalen efter merge
+- **GitGuardian-larm**
+    - Mejl om "Generic Database Assignment" i cactus-commits/JUAI. Gäller troligen terraform.tfstate från 7/12 som finns kvar i historiken
+    - Redan åtgärdat 7/12: ACR-lösenorden regenererade, publish profile för web appen återställd, REGISTRY_PASSWORD uppdaterad. Lösenorden i historiken fungerar inte längre
+- **Prompt v5 testad (staging) - se prompt_tests.md**
+    - v4 + tre regler: beloppsgräns i 2 §, utgå från paragrafen som definierar ett begrepp, säg om en paragraf är upphävd
+    - Körd fyra gånger med run_prompt_tests.py: 12, 12, 12 och 13 av 14. Resultat och tabell i docs/prompt_tests.md
+    - Fråga 5 (5 000 kr) löst alla fyra gångerna. 23 § hittas aldrig, eftersom vektorsökningen inte matchar paragrafnummer
+
+#### Information: - vilken fil du jobbat i - var finns ytterligare information - ex mapp/fil
+
+- .github/workflows/cd.yaml
+- docs/prompt_tests.md (v5)
+- Azure Portal: juai-webapp-etzjlw (omstart), juaietzjlw (ACR)
+
+#### Todo: (om det är något särskilt som ska göras härnäst. Antingen att ta vid/granska eller göra för att vara up to date)
+
+#### Todo:
+- Beslut i gruppen: ska v5 få production? Production-labeln ligger i Rickards Logfire-projekt, som Azure-appen läser från, så en flytt ändrar live-appen. Testa demofrågorna i Azure efteråt
+- Omstart av web appen i cd.yaml (az webapp restart) eller Continuous deployment i Deployment Center
+- 23 §: sökning på paragrafnummer i paragraph_search, eller förklara begränsningen i presentationen
+- Testa en ny promptversion: ge den labeln staging i Logfire, lägg PROMPT_LABEL=staging i din lokala .env, kör run_prompt_tests.py, ta bort raden efteråt
+
+### 8/12 - Presentationen: ändringar i Alex version
+
+#### Medverkande: Lisa, Miranda, Rickard
+
+#### Beskrivning:
+Vi utgick från Alex presentation (16 slides) och gjorde en version på 10 slides.
+För att hålla 10–15 minuter / kanske för mycket kod för publiken? 
+
+**Kvar som förut:** titel, räck upp handen, Möt Sara, demofrågorna, frågans resa, frågan blir siffror, versionerna mot samma facit, en AI som rättar en AI, Sara fick sitt svar.
+
+**Borttaget:**
+- En paragraf = en chunk (parsing-koden)
+- Agenten letar själv
+- Allt går inte att lösa i prompten (2 §-koden)
+- Modellen får inte hitta på länkar
+- 10× (mil/km)
+- Från laptop till molnet: för lik "Frågans resa" (slide 5)
+- Fyra lärdomar
+
+**Nytt:**
+- Slide om Logfire: promptversioner och evals
+- Riktig länk till appen på sista sliden (juai-webapp-etzjlw.azurewebsites.net)
+
+#### Information:
+- Det är lätt att lägga tillbaka en slide om vi saknar något vid genomkörningen
+
+#### Todo:
+- Slide 7 (versionerna): v2 och v4 fick båda 11/14 i samma test, och v5 är testad idag (12–13/14). Uppdatera siffrorna
+- Diskutera tillsammans alla fyra om presentationen

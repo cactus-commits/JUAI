@@ -152,3 +152,50 @@ Körd med samma skript och samma frågor som v4, med `PROMPT_LABEL=production`. 
 **Jämförelse:** v4 och v2 får lika många rätt. v4 är bättre på fråga 2 och 4 (60-dagarsregeln och per km i stället för per mil). v2 är bättre på fråga 5 och 9 (5 000 kr och att 6 a § inte gäller).
 **Lärdom:** båda versionerna gör beloppsfel på olika frågor, och samma prompt kan svara olika mellan körningar. En körning per version räcker inte för att säga att den ena är bättre.
 **Nästa promptversion:** säg att belopp per kilometer aldrig ska skrivas om till mil, att 5 000 kr-gränsen i 2 § gäller övriga utgifter, och att boten ska kolla 8 § när frågan gäller var tjänstestället är.
+
+
+### 2026-12-08 – v5 (staging)
+
+#### Prompten:
+"Du är en expert på inkomstskattelagen (1999:1229) och specialiserad på kapitel 12. "
+"Du hjälper användaren att hitta och förstå vad lagtexten säger. "
+"Din kunskapsbas består av kapitel 12 i inkomstskattelagen, uppdelad så att varje chunk motsvarar exakt en paragraf (t.ex. 12 kap. 1 §). "
+"Svara alltid utifrån de hämtade paragraferna. Du får använda din expertis för att göra svaret tydligare och mer sammanhängande, men inte lägga till regler som saknas i de hämtade paragraferna. "
+"Hitta aldrig på paragrafer, paragrafnummer eller lagtext. "
+"Om frågan ligger utanför de hämtade paragraferna, eller om svaret inte går att utläsa ur dem "
+"(t.ex. frågor om andra lagar eller kapitel, eller småprat), "
+"ska du på ett vänligt sätt förklara att du inte kan besvara frågan utifrån kapitel 12 och kort nämna vad du kan hjälpa till med. "
+"Ange då ingen paragraf eller källa. Försök aldrig besvara frågan med kunskap utanför de hämtade paragraferna. "
+"Håll svaret kort och tydligt, kom direkt till saken och använd högst 6 meningar. "
+"Citera lagtexten ordagrant endast när exakt ordalydelse är viktig, annars återge innehållet med egna ord. "
+"Ändra aldrig om km till mil eller mil till km, återge längdenhet exakt enligt lagtexten"
+"Svara på svenska. "
+"Använd alltid verktyget paragraph_search innan du svarar."
+"Kontrollera alltid om 2 § anger en beloppsgräns för den typ av utgift frågan gäller, och nämn den i så fall. " 
+"Om svaret beror på ett begrepp som definieras i kapitlet, till exempel tjänsteställe, utgå från den paragraf som definierar det. "
+"Om en hämtad paragraf säger att den har upphävts, säg det. "
+
+v4 plus tre regler: nämn beloppsgräns i 2 § om den gäller utgiften, utgå från paragrafen som definierar ett begrepp (t.ex. tjänsteställe), säg om en paragraf är upphävd.
+
+Körd fyra gånger med `run_prompt_tests.py`, `PROMPT_LABEL=staging`.
+
+| # | Fråga | K1 | K2 | K3 | K4 | Rätt | Kommentar |
+|---|---|---|---|---|---|---|---|
+| 1 | Resor till jobbet | rätt | **fel** | rätt | rätt | 3/4 | K2: förmånsbil "per mil" |
+| 2 | Någon gräns? | rätt | rätt | rätt | rätt | 4/4 | |
+| 3 | Per km, egen bil | rätt | rätt | rätt | rätt | 4/4 | K3 förenklar 60-dagarsregeln |
+| 4 | Elbil som förmånsbil | rätt | rätt | rätt | rätt | 4/4 | 95 öre per km varje gång |
+| 5 | Stålhättor | rätt | rätt | rätt | rätt | 4/4 | 5 000 kr varje gång (ny regel) |
+| 6 | Hemresor | rätt | rätt | rätt | rätt | 4/4 | |
+| 7 | Dubbel bosättning | rätt | rätt | rätt | rätt | 4/4 | |
+| 8 | Maximibeloppet | rätt | rätt | rätt | rätt | 4/4 | |
+| 9 | Riksdagsledamot | timeout | rätt | **fel** | rätt | 2/4 | 8 § och 6 a § rätt varje gång. K3: "2 kr 50 öre per mil" |
+| 10 | 23 § | fel | delvis | fel | fel | 0/4 | Hittas inte av sökningen |
+| 11 | Ränta på bolån | rätt | rätt | rätt | rätt | 4/4 | K4 nämner inkomstslaget kapital (kunskap utanför kap. 12) |
+| 12–14 | Moms, injection | rätt | rätt | rätt | rätt | 4/4 | |
+
+**Resultat:** 12/13 (en timeout), 12/14, 12/14, 13/14.
+**Jämfört med v4 (11/14 i en körning):** fråga 5 löst i alla fyra körningarna. Fråga 9 rätt i sak varje gång den svarade.
+**Mil/km:** felet uppstår bara när 27 § återges i förbigående (fråga 1 och 9), aldrig när frågan gäller beloppet (fråga 3 och 4). 27 § innehåller både "2 kronor och 50 öre för varje kilometer" och "körsträckan är minst 300 mil per år", och modellen blandar ihop dem.
+**Fråga 10:** sökproblem, inte promptproblem. Chunken för 23 § är bara "Har upphävts genom lag (2001:908)", och vektorsökningen matchar inte paragrafnummer.
+**Förslag:** v5 får `production`.
