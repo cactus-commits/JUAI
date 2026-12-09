@@ -70,7 +70,6 @@ def display_chat_messages():
 
 # True if the user has sent SESSION_LIMIT questions in the last minute.
 
-
 def session_limit_reached():
     now = time.time()
     st.session_state.question_times = [t for t in st.session_state.question_times if now - t < 60]
