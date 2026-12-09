@@ -153,7 +153,6 @@ Körd med samma skript och samma frågor som v4, med `PROMPT_LABEL=production`. 
 **Lärdom:** båda versionerna gör beloppsfel på olika frågor, och samma prompt kan svara olika mellan körningar. En körning per version räcker inte för att säga att den ena är bättre.
 **Nästa promptversion:** säg att belopp per kilometer aldrig ska skrivas om till mil, att 5 000 kr-gränsen i 2 § gäller övriga utgifter, och att boten ska kolla 8 § när frågan gäller var tjänstestället är.
 
-
 ### 2026-12-08 – v5 (staging)
 
 #### Prompten:

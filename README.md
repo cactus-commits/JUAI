@@ -37,10 +37,10 @@ through a chatbot built on Retrieval-Augmented Generation (RAG).
 > ⚠️ JUAI is a school project and does not provide legal advice.
 
 ### Features
-- 💬 Chat with the law in plain Swedish
-- 📎 Answers with source references to specific sections
-- 🔍 Observability, prompt versioning and evaluation (LLM judge) in Logfire
-- 🚀 Automated build and deployment to Azure with CI/CD
+- Chat with the law in plain Swedish
+- Answers with source references to specific sections
+- Observability, prompt versioning and evaluation (LLM judge) in Logfire
+- Automated build and deployment to Azure with CI/CD
 
 ### Collaborators
 |Name | Github |
@@ -65,12 +65,13 @@ Alexandra Kaktus | https://github.com/cactus-commits
 | CI/CD | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white) |
 
 ## Architecture
+*Created in gitdiagram* \
+**Tip** *Click on the picture to explore the project and code further*
 
-#### Locally on your own computer
-![Locally](docs/images/docker_locally.png)
+[![Architecture diagram of cactus-commits/juai](https://gitdiagram.com/cactus-commits/juai/diagram.png)](https://gitdiagram.com/cactus-commits/juai?utm_source=readme&utm_medium=picture)
 
-#### Cloud - deployed with Azure
-![Deployed with Azure](docs/images/azure_cloud.png)
+### Full project diagram 
+![Architecture diagram of cactus-commits/juai](docs/images/diagram.png)
 
 
 ## Setup
@@ -184,3 +185,14 @@ JUAI/
 - Kanban board and issues in GitHub Projects
 - Feature branches + pull requests with review
 - Shared documentation - see: [daily_log.md](docs/daily_log.md)
+
+## Sources
+- [AIOps course repo](https://github.com/AIgineerAB/AI_ops)
+- [Ragbit code along repo](https://github.com/kokchun/ragbit)
+- [PydanticAI](https://pydantic.dev/docs/ai/overview/)
+- [Logfire](https://pydantic.dev/logfire?utm_source=google&utm_medium=cpc&utm_campaign=24160342447&utm_content=197177515857&gad_source=1&gad_campaignid=24160342447&gbraid=0AAAABBZFkYGj9D_C8WgwV5qvRMinKIZDe)
+- [SlowAPI](https://slowapi.readthedocs.io/)
+- [FireCrawl](https://www.firecrawl.dev/signin?redirect=%2Fapp%2Ft%2FeDxkiPVYDr9%2Fplayground%3Fendpoint%3Dscrape&view=signinfirecrawl)
+- [Nvidia](https://build.nvidia.com/models)
+- [Cohere](https://dashboard.cohere.com/)
+- *We've also used LLM (claude) for error-handling, formatting, README and some small code issues*

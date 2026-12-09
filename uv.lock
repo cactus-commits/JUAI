@@ -317,7 +317,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "cohere", specifier = ">=7.3.2" },
-    { name = "fastapi" },
+    { name = "fastapi", specifier = ">=0.165,<0.166" },
     { name = "lancedb" },
     { name = "logfire" },
     { name = "logfire", extras = ["fastapi"] },
