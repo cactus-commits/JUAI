@@ -29,7 +29,7 @@ DISCLAIMER = "⚠️ JUAI är ett skolprojekt och inte skatterådgivning. Svaren
 EXAMPLE_QUESTIONS = [
     "Får jag dra av resor till jobbet?",
     "Vad är maximibeloppet?",
-    "Vad är räntan på bolån?",
+    "Får jag dra av för arbetskläder?",
 ]
 
 # Create empty list for chat-history.
@@ -178,8 +178,8 @@ def header():
 
 
 INTRO_PARTS = [
-    "**Det här kan jag:** svara på frågor om avdrag i inkomstslaget tjänst, alltså för dig som är anställd, och visa vilken paragraf svaret bygger på.",
-    "**Det här kan jag inte:** sånt som inte står i 12 kap. (t.ex. ränteavdrag, ROT/RUT eller avdrag i ett företag), räkna på din deklaration eller ge personliga råd.",
+    "**Det här kan jag:** svara på frågor om avdrag i tjänsten, alltså för dig som är anställd, och visa vilken paragraf svaret bygger på.",
+    "**Det här kan jag inte:** sånt som INTE står i 12 kap. (t.ex. ränteavdrag, ROT/RUT eller avdrag i ett företag), räkna på din deklaration eller ge personliga råd.",
     "Du kan ställa följdfrågor, jag minns de tre senaste frågorna och svaren. Vill du börja om, töm chatten.",
 ]
 
