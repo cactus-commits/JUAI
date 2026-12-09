@@ -51,7 +51,6 @@ def init_session_states():
 
 # Shows one message, with the source as a smaller line under the answer.
 
-
 def show_message(message):
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
